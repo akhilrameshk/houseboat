@@ -8,16 +8,18 @@ import AcUnitIcon from "@mui/icons-material/AcUnit";
 import VerifiedUserIcon from "@mui/icons-material/VerifiedUser";
 import TuneIcon from "@mui/icons-material/Tune";
 import StarIcon from "@mui/icons-material/Star";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 
 import { connectDB } from "@/lib/db";
 import Boat from "@/models/Boat";
 import BoatType from "@/models/BoatType";
-import GalleryItem from "@/models/GalleryItem";
 import FaqSection from "@/components/FaqSection";
 import JsonLd from "@/components/JsonLd";
 import Hero from "@/components/Hero";
 import HeroActions from "@/components/HeroActions";
-import AutoRotatingBoatLists from "@/components/AutoRotatingBoatLists";
+import CategoryRowRotator, {
+  type CategoryRowItem,
+} from "@/components/CategoryRowRotator";
 import { getSettings } from "@/lib/settings";
 import { waLink } from "@/lib/whatsapp";
 import { cdn } from "@/lib/cdn";
@@ -25,7 +27,7 @@ import { plain } from "@/lib/serialize";
 import { buildMetadata } from "@/lib/seo";
 import { HOME_FAQS } from "@/lib/faq";
 import { itemListLd } from "@/lib/jsonld";
-import type { BoatDTO, BoatTypeDTO, GalleryItemDTO } from "@/types";
+import type { BoatDTO, BoatTypeDTO } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -54,228 +56,207 @@ const FEATURES: [SvgIconComponent, string][] = [
   [TuneIcon, "Custom Packages Available"],
 ];
 
-// ---- Preview data ----
-const now = new Date().toISOString();
 const unsplash = (id: string) =>
-  `https://images.unsplash.com/${id}?q=80&w=600&auto=format&fit=crop`;
-const IMG = {
-  a: unsplash("photo-1544551763-46a013bb70d5"),
-  b: unsplash("photo-1602216056096-3b40cc0c9944"),
-  c: unsplash("photo-1596178065887-1198b6148b2b"),
-  d: unsplash("photo-1590490360182-c33d57733427"),
+  `https://images.unsplash.com/${id}?q=80&w=1000&auto=format&fit=crop`;
+
+const SAMPLE_IMAGES: Record<string, string[]> = {
+  premium: [
+    unsplash("photo-1544551763-46a013bb70d5"),
+    unsplash("photo-1590490360182-c33d57733427"),
+    unsplash("photo-1602216056096-3b40cc0c9944"),
+  ],
+  houseboat: [
+    unsplash("photo-1544551763-46a013bb70d5"),
+    unsplash("photo-1602216056096-3b40cc0c9944"),
+    unsplash("photo-1596178065887-1198b6148b2b"),
+    unsplash("photo-1590490360182-c33d57733427"),
+    unsplash("photo-1507525428034-b723cf961d3e"),
+  ],
+  kayaking: [
+    unsplash("photo-1596178065887-1198b6148b2b"),
+    unsplash("photo-1502680390469-be75c86b636f"),
+    unsplash("photo-1544551763-46a013bb70d5"),
+  ],
+  speedboat: [
+    unsplash("photo-1590490360182-c33d57733427"),
+    unsplash("photo-1544551763-46a013bb70d5"),
+    unsplash("photo-1602216056096-3b40cc0c9944"),
+  ],
+  "village-tour": [
+    unsplash("photo-1602216056096-3b40cc0c9944"),
+    unsplash("photo-1596178065887-1198b6148b2b"),
+    unsplash("photo-1544551763-46a013bb70d5"),
+  ],
 };
 
-function dummyBoat(
-  n: number,
-  url: string,
-  b: Pick<
-    BoatDTO,
-    | "name"
-    | "slug"
-    | "description"
-    | "capacity"
-    | "duration"
-    | "price"
-    | "routeTo"
-    | "routeStops"
-    | "type"
-  >
-): BoatDTO {
-  return {
-    _id: `dummy-${n}`,
-    routeFrom: "Punnamada Jetty",
-    routeImage: null,
-    images: [
-      {
-        url,
-        publicId: `dummy-boat-${n}`,
-        width: 600,
-        height: 400,
-        alt: `${b.name} Houseboat`,
-      },
-    ],
-    featured: true,
-    active: true,
-    showInHomeGallery: true,
-    sortOrder: n,
-    seoTitle: `${b.name} Houseboat Alleppey`,
-    seoDescription: `Book ${b.name} Houseboat in Alleppey`,
-    createdAt: now,
-    updatedAt: now,
-    ...b,
-    type: b.type || "houseboat",
-  };
+const CATEGORY_CONTENT: Record<
+  string,
+  {
+    subtitleTag: string;
+    description: string;
+    moreHref: string;
+  }
+> = {
+  premium: {
+    subtitleTag: "Signature Luxury Collection",
+    description:
+      "Indulge in our flagship luxury houseboats crafted with panoramic glass lounges, private upper decks, plush AC suites, and dedicated personal crew for an unforgettable backwater retreat.",
+    moreHref: "/boats?type=premium",
+  },
+  houseboat: {
+    subtitleTag: "Classic Backwater Cruises",
+    description:
+      "Drift serenely along palm-fringed canals and expansive Vembanad waters aboard authentic wooden Kerala houseboats—tailored for couples, families, and private group getaways.",
+    moreHref: "/boats?type=houseboat",
+  },
+  kayaking: {
+    subtitleTag: "Guided Eco-Paddle Trails",
+    description:
+      "Glide silently through narrow emerald canals, lotus-lined waterways, and quiet village lanes at sunrise or sunset with experienced local guides and safety gear.",
+    moreHref: "/boats?type=kayaking",
+  },
+  speedboat: {
+    subtitleTag: "High-Speed Lake Thrills",
+    description:
+      "Experience an exhilarating ride across open Alleppey backwater stretches with smooth handling, life jackets, and seasoned captains for quick scenic adventures.",
+    moreHref: "/boats?type=speedboat",
+  },
+  "village-tour": {
+    subtitleTag: "Authentic Kuttanad Heritage",
+    description:
+      "Immerse yourself in slow-paced countryside life—passing lush green paddy fields, coir-making hamlets, historic temples, and tranquil backwater villages.",
+    moreHref: "/boats?type=village-tour",
+  },
+};
+
+const REQUIRED_ORDER = [
+  { key: "premium", defaultTitle: "Premium" },
+  { key: "houseboat", defaultTitle: "Houseboat" },
+  { key: "kayaking", defaultTitle: "Kayaking" },
+  { key: "speedboat", defaultTitle: "Speedboat" },
+  { key: "village-tour", defaultTitle: "Village Tour" },
+];
+
+function normalizeTypeKey(raw?: string): string {
+  const clean = (raw || "").trim().toLowerCase().replace(/\s+/g, "-");
+  if (clean === "house-boat" || clean === "houseboats") return "houseboat";
+  if (clean === "kayak") return "kayaking";
+  if (clean === "speed-boat" || clean === "speedboats") return "speedboat";
+  if (
+    clean === "village" ||
+    clean === "villagetour" ||
+    clean === "village-tours"
+  ) {
+    return "village-tour";
+  }
+  return clean || "houseboat";
 }
 
-const DUMMY_BOATS: BoatDTO[] = [
-  dummyBoat(1, IMG.a, {
-    type: "houseboat",
-    name: "Lake Serenity",
-    slug: "lake-serenity",
-    description:
-      "Experience luxury backwater cruising with premium AC bedrooms and traditional Keralan cuisine.",
-    capacity: "Sleeps 6 · 2 bedrooms",
-    duration: "Overnight Stay",
-    price: 8500,
-    routeTo: "Kuttanad Backwaters",
-    routeStops: "Vembanad Lake, Kuttanad Paddy Fields",
-  }),
-  dummyBoat(2, IMG.b, {
-    type: "houseboat",
-    name: "Golden Hour",
-    slug: "golden-hour",
-    description:
-      "A cozy single-bedroom deluxe houseboat ideal for couples and honeymooners.",
-    capacity: "Sleeps 4 · 1 bedroom",
-    duration: "Overnight Stay",
-    price: 6500,
-    routeTo: "Alleppey Canal Circuit",
-    routeStops: "Punnamada Lake, R-Block Canal",
-  }),
-  dummyBoat(3, IMG.a, {
-    type: "houseboat",
-    name: "Royal Suite Cruiser",
-    slug: "royal-suite-cruiser",
-    description:
-      "Ultra-luxury houseboat with full glass walls and upper deck lounge.",
-    capacity: "Sleeps 8 · 3 bedrooms",
-    duration: "Overnight Stay",
-    price: 15000,
-    routeTo: "Pathiramanal Island",
-    routeStops: "Kumarakom Route",
-  }),
-  dummyBoat(4, IMG.d, {
-    type: "kayaking",
-    name: "Lotus Paddle Kayak",
-    slug: "lotus-paddle-kayak",
-    description:
-      "Guided morning paddling tour through hidden narrow streams.",
-    capacity: "Single / Tandem",
-    duration: "2 Hours",
-    price: 1200,
-    routeTo: "Kainakary Streams",
-    routeStops: "Lotus Village",
-  }),
-  dummyBoat(5, IMG.c, {
-    type: "shikara",
-    name: "Palm Drift Shikara",
-    slug: "palm-drift-shikara",
-    description: "Spacious wooden shikara for peaceful backwater trips.",
-    capacity: "Seating for 8",
-    duration: "3 Hours",
-    price: 2500,
-    routeTo: "Vembanad Lake",
-    routeStops: "Kavalam, Kainakary Village",
-  }),
-  dummyBoat(6, IMG.a, {
-    type: "speedboat",
-    name: "Express Backwater Jet",
-    slug: "express-backwater-jet",
-    description: "Fast, exciting rides across Vembanad Lake.",
-    capacity: "Up to 6 guests",
-    duration: "1 Hour",
-    price: 3500,
-    routeTo: "Vembanad Circuit",
-    routeStops: "Punnamada Lake",
-  }),
-];
-
-const dummyGallery = (
-  n: number,
-  url: string,
-  caption: string
-): GalleryItemDTO => ({
-  _id: `g${n}`,
-  url,
-  publicId: `dummy-gallery-${n}`,
-  width: 600,
-  height: 400,
-  boat: null,
-  caption,
-  showOnHome: true,
-  sortOrder: n,
-  createdAt: now,
-  updatedAt: now,
-});
-
-const DUMMY_GALLERY: GalleryItemDTO[] = [
-  dummyGallery(1, IMG.b, "Houseboat cruise"),
-  dummyGallery(2, IMG.a, "Kerala backwaters"),
-  dummyGallery(3, IMG.c, "Sunset stay"),
-  dummyGallery(4, IMG.d, "Bedroom suite"),
-];
+function resolveImageUrl(url: string): string {
+  if (!url) return unsplash("photo-1544551763-46a013bb70d5");
+  return url.startsWith("http") ? url : cdn(url, 1000);
+}
 
 export default async function HomePage() {
   const settings = await getSettings();
 
   let types: BoatTypeDTO[] = [];
   let boats: BoatDTO[] = [];
-  let gallery: GalleryItemDTO[] = [];
 
   try {
     await connectDB();
-    const [fetchedTypes, fetchedBoats, fetchedGallery] = await Promise.all([
-      BoatType.find().sort({ name: 1 }).lean().then((r) => plain<BoatTypeDTO[]>(r)),
+    const [fetchedTypes, fetchedBoats] = await Promise.all([
+      BoatType.find()
+        .sort({ name: 1 })
+        .lean()
+        .then((r) => plain<BoatTypeDTO[]>(r)),
       Boat.find({ active: true })
         .sort({ featured: -1, sortOrder: 1, createdAt: -1 })
-        .limit(24)
+        .limit(50)
         .lean()
         .then((r) => plain<BoatDTO[]>(r)),
-      GalleryItem.find({ showOnHome: true })
-        .sort({ createdAt: -1 })
-        .limit(12)
-        .lean()
-        .then((r) => plain<GalleryItemDTO[]>(r)),
     ]);
     types = fetchedTypes;
     boats = fetchedBoats;
-    gallery = fetchedGallery;
   } catch (error) {
-    console.warn("Database fetch skipped or empty, rendering typed dummy data.", error);
+    console.warn(
+      "Database fetch skipped or empty, using fallback images.",
+      error
+    );
   }
 
-  const activeBoats = boats.length > 0 ? boats : DUMMY_BOATS;
-  const activeGallery = gallery.length > 0 ? gallery : DUMMY_GALLERY;
-
-  const typeNameMap = Object.fromEntries(types.map((t) => [t.slug, t.name]));
-  const whatsapp = settings.whatsappNumber || "919000000000";
-  const wa = waLink(whatsapp, "Hello, I would like to make an enquiry.");
-
-  // Group boats dynamically by type
-  const groupedBoats = activeBoats.reduce<Record<string, BoatDTO[]>>(
-    (acc, boat) => {
-      const boatType = boat.type?.toLowerCase() || "house-boat";
-      if (!acc[boatType]) acc[boatType] = [];
-      acc[boatType].push(boat);
-      return acc;
-    },
-    {}
+  const typeNameMap = Object.fromEntries(
+    types.map((t) => [normalizeTypeKey(t.slug), t.name])
   );
 
-  // Set category order: 1st Houseboats, 2nd Kayaking, then remaining categories
-  const priorityOrder = ["houseboat", "kayaking", "shikara", "speedboat"];
-  const allAvailableTypes = Object.keys(groupedBoats);
-  const typeDisplayOrder = Array.from(
-    new Set([...priorityOrder, ...allAvailableTypes])
-  );
+  const dbImagesByType = boats.reduce<Record<string, string[]>>((acc, boat) => {
+    const key = normalizeTypeKey(boat.type);
+    const urls = (boat.images || [])
+      .map((img) => img?.url)
+      .filter((u): u is string => Boolean(u))
+      .map(resolveImageUrl);
+    if (urls.length > 0) {
+      if (!acc[key]) acc[key] = [];
+      acc[key].push(...urls);
+    }
+    return acc;
+  }, {});
+
+  const rows: CategoryRowItem[] = REQUIRED_ORDER.map(({ key, defaultTitle }) => {
+    const title = typeNameMap[key] || defaultTitle;
+    const realImgs = Array.from(new Set(dbImagesByType[key] || []));
+    const fallbackImgs = SAMPLE_IMAGES[key] || SAMPLE_IMAGES.houseboat;
+    const images = realImgs.length > 0 ? realImgs : fallbackImgs;
+    const content = CATEGORY_CONTENT[key] || {
+      subtitleTag: "Curated Backwater Experience",
+      description: `Explore ${title} experiences in Alleppey with friendly service and easy booking.`,
+      moreHref: `/boats?type=${key}`,
+    };
+
+    return {
+      key,
+      title,
+      subtitleTag: content.subtitleTag,
+      description: content.description,
+      showFoodMenu: key === "premium" || key === "houseboat",
+      moreHref: content.moreHref,
+      images,
+      waMessage: `Hello Alleppey Mermaid Houseboats! I would like to enquire about ${title}.`,
+    };
+  });
+
+  const whatsapp = settings.whatsappNumber || "919846507716";
+  const defaultWa = waLink(whatsapp, "Hello, I would like to make an enquiry.");
 
   return (
-    <Box sx={{ bgcolor: "#F8F9FA", color: "#2B3A42" }}>
-      {/* Structured data */}
+    <Box
+      sx={{
+        bgcolor: "#FAF7F2",
+        color: "#162623",
+        minHeight: "100vh",
+      }}
+    >
       {boats.length > 0 && <JsonLd data={itemListLd(boats)} />}
 
-      {/* Hero */}
+      {/* 1. Hero Section */}
       <Hero
         size="large"
         eyebrow="✨ ALLEPPEY MERMAID HOUSEBOATS"
         title="Luxury Houseboat Tours in Alleppey"
         subtitle="Sail through serene backwaters, lush green paddy fields and traditional villages. Experience the real Kerala sunset."
       >
-        <HeroActions waLink={wa} />
+        <HeroActions waLink={defaultWa} />
       </Hero>
 
-      {/* Feature Strip */}
-      <Box sx={{ bgcolor: "#F8F9FA", py: 3, borderBottom: "1px solid #EAEAEA" }}>
+      {/* 2. Warm Ivory & Gold Feature Strip (No Blue) */}
+      <Box
+        sx={{
+          bgcolor: "#F2ECE1",
+          borderTop: "1px solid rgba(198, 151, 73, 0.35)",
+          borderBottom: "1px solid rgba(198, 151, 73, 0.35)",
+          py: 2.75,
+        }}
+      >
         <Container maxWidth="lg">
           <Stack
             direction="row"
@@ -293,10 +274,10 @@ export default async function HomePage() {
                 spacing={1.2}
                 sx={{ alignItems: "center" }}
               >
-                <Icon sx={{ color: "#006C9C", fontSize: 20 }} />
+                <Icon sx={{ color: "#B48334", fontSize: 20 }} />
                 <Typography
                   variant="body2"
-                  sx={{ fontWeight: 600, color: "#2B3A42" }}
+                  sx={{ fontWeight: 700, color: "#162623" }}
                 >
                   {label}
                 </Typography>
@@ -306,51 +287,94 @@ export default async function HomePage() {
         </Container>
       </Box>
 
-      {/* Auto-Rotating Boat Lists (1st Houseboats, 2nd Kayaking, then others) & Gallery */}
-      <AutoRotatingBoatLists
-        groupedBoats={groupedBoats}
-        typeDisplayOrder={typeDisplayOrder}
-        typeNameMap={typeNameMap}
-        whatsapp={whatsapp}
-        activeGallery={activeGallery}
-      />
-
-      {/* Google Review Section */}
-      <Container maxWidth="lg" component="section" sx={{ pt: 4, pb: 4 }}>
+      {/* 3. Backwater Collection */}
+      <Container maxWidth="lg" component="section" sx={{ py: { xs: 5.5, md: 7.5 } }}>
         <Box
           sx={{
-            bgcolor: "#fff",
-            border: "1px solid #EAEAEA",
+            textAlign: "center",
+            maxWidth: 660,
+            mx: "auto",
+            mb: { xs: 4, md: 5.5 },
+          }}
+        >
+          <Stack
+            direction="row"
+            spacing={0.75}
+            alignItems="center"
+            justifyContent="center"
+            sx={{ mb: 1 }}
+          >
+            <AutoAwesomeIcon sx={{ fontSize: 15, color: "#B48334" }} />
+            <Typography
+              sx={{
+                fontSize: 12,
+                fontWeight: 800,
+                letterSpacing: 2,
+                textTransform: "uppercase",
+                color: "#B48334",
+              }}
+            >
+              Curated Fleet &amp; Experiences
+            </Typography>
+          </Stack>
+
+          <Typography
+            variant="h2"
+            sx={{
+              fontFamily: "serif",
+              fontSize: { xs: 29, md: 40 },
+              fontWeight: 700,
+              color: "#162623",
+              lineHeight: 1.18,
+              mb: 1.25,
+            }}
+          >
+            Explore Our Backwater Collection
+          </Typography>
+          <Typography sx={{ fontSize: 15.5, color: "#4A5855", lineHeight: 1.65 }}>
+            From private luxury houseboat suites to serene village canoe trails, choose your ideal Alleppey voyage.
+          </Typography>
+        </Box>
+
+        <CategoryRowRotator rows={rows} whatsapp={whatsapp} />
+      </Container>
+
+      {/* 4. Google Review Section */}
+      <Container maxWidth="lg" component="section" sx={{ pt: 2, pb: 4.5 }}>
+        <Box
+          sx={{
+            bgcolor: "#FFFFFF",
+            border: "1px solid rgba(198, 151, 73, 0.4)",
             borderRadius: 4,
-            p: 4,
+            p: { xs: 3.5, md: 4.5 },
             display: "flex",
             flexWrap: "wrap",
             gap: 2.5,
             alignItems: "center",
             justifyContent: "space-between",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
+            boxShadow: "0 12px 32px rgba(22, 38, 35, 0.06)",
           }}
         >
           <Box>
-            <Stack direction="row" spacing={0.5} sx={{ color: "#FBBF24", mb: 1 }}>
+            <Stack direction="row" spacing={0.5} sx={{ color: "#C69749", mb: 1 }}>
               {[0, 1, 2, 3, 4].map((i) => (
-                <StarIcon key={i} sx={{ fontSize: 20 }} />
+                <StarIcon key={i} sx={{ fontSize: 22 }} />
               ))}
             </Stack>
             <Typography
               variant="h2"
               sx={{
                 fontFamily: "serif",
-                fontSize: 26,
+                fontSize: { xs: 24, md: 28 },
                 fontWeight: 700,
-                color: "#042842",
+                color: "#162623",
                 mb: 0.5,
               }}
             >
               Enjoyed your trip? Leave us a Google review
             </Typography>
-            <Typography sx={{ fontSize: 14, color: "text.secondary" }}>
-              Your review helps other travellers find us.
+            <Typography sx={{ fontSize: 14.5, color: "#4A5855" }}>
+              Your feedback helps fellow travellers discover Alleppey Mermaid Houseboats.
             </Typography>
           </Box>
           <Button
@@ -360,14 +384,15 @@ export default async function HomePage() {
             rel="noopener noreferrer"
             variant="contained"
             sx={{
-              bgcolor: "#042842",
-              color: "#fff",
+              bgcolor: "#162623",
+              color: "#F6E2B3",
+              border: "1px solid rgba(198, 151, 73, 0.5)",
               textTransform: "none",
-              px: 3,
-              py: 1,
-              borderRadius: 2,
-              fontWeight: 600,
-              "&:hover": { bgcolor: "#021A2D" },
+              px: 3.5,
+              py: 1.2,
+              borderRadius: 2.5,
+              fontWeight: 700,
+              "&:hover": { bgcolor: "#233B36", color: "#FFFFFF" },
             }}
           >
             Review us on Google
@@ -375,40 +400,70 @@ export default async function HomePage() {
         </Box>
       </Container>
 
-      {/* FAQ Section */}
-      <Container maxWidth="md" sx={{ pt: 4, pb: 4 }}>
-        <FaqSection faqs={HOME_FAQS} title="Alleppey houseboat FAQs" />
-      </Container>
-
-      {/* Enquiry Banner */}
-      <Container maxWidth="lg" component="section" sx={{ pt: 4, pb: 8 }}>
+      {/* 5. FAQ Section */}
+      <Container maxWidth="md" component="section" sx={{ pt: 2, pb: 4.5 }}>
         <Box
           sx={{
-            bgcolor: "#04385B",
+            bgcolor: "#FFFFFF",
+            border: "1px solid rgba(22, 38, 35, 0.1)",
             borderRadius: 4,
-            p: { xs: 4, md: 5 },
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 2.5,
-            alignItems: "center",
-            justifyContent: "space-between",
-            color: "#fff",
+            p: { xs: 2.5, sm: 4 },
+            boxShadow: "0 10px 28px rgba(22, 38, 35, 0.05)",
           }}
         >
-          <Box>
+          <FaqSection faqs={HOME_FAQS} title="Alleppey houseboat FAQs" />
+        </Box>
+      </Container>
+
+      {/* 6. Warm Champagne-Gold / Deep Forest Luxury Enquiry Banner (Replaced Dark Blue) */}
+      <Container maxWidth="lg" component="section" sx={{ pt: 2, pb: 9 }}>
+        <Box
+          sx={{
+            background: "linear-gradient(135deg, #F6EFE2 0%, #EADBC0 100%)",
+            border: "1.5px solid rgba(180, 131, 52, 0.55)",
+            borderRadius: 4.5,
+            p: { xs: 4, md: 5.5 },
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 3,
+            alignItems: "center",
+            justifyContent: "space-between",
+            color: "#162623",
+            boxShadow: "0 16px 40px rgba(22, 38, 35, 0.08)",
+          }}
+        >
+          <Box sx={{ maxWidth: 640 }}>
+            <Typography
+              sx={{
+                fontSize: 11.5,
+                fontWeight: 800,
+                letterSpacing: 1.8,
+                textTransform: "uppercase",
+                color: "#9E6F24",
+                mb: 0.75,
+              }}
+            >
+              Personalized Concierge
+            </Typography>
             <Typography
               variant="h2"
-              sx={{ fontFamily: "serif", fontSize: 28, fontWeight: 700, mb: 1 }}
+              sx={{
+                fontFamily: "serif",
+                fontSize: { xs: 26, md: 33 },
+                fontWeight: 700,
+                color: "#162623",
+                mb: 1,
+              }}
             >
               Planning your Alleppey trip?
             </Typography>
-            <Typography sx={{ color: "#D0E4EF", fontSize: 15 }}>
-              Message us your dates and group size. We will reply on WhatsApp.
+            <Typography sx={{ color: "#3F4E4B", fontSize: 15.5, lineHeight: 1.6 }}>
+              Share your travel dates and group size. Our team will craft the best package on WhatsApp.
             </Typography>
           </Box>
           <Button
             component="a"
-            href={wa}
+            href={defaultWa}
             target="_blank"
             rel="noopener noreferrer"
             variant="contained"
@@ -416,13 +471,18 @@ export default async function HomePage() {
             className="tempting-whatsapp"
             startIcon={<WhatsAppIcon />}
             sx={{
-              bgcolor: "#00A859",
+              background: "linear-gradient(135deg, #00A859 0%, #008547 100%)",
+              color: "#fff",
               textTransform: "none",
-              px: 3.5,
-              py: 1.2,
-              borderRadius: 2,
-              fontWeight: 600,
-              "&:hover": { bgcolor: "#008F4C" },
+              px: 3.75,
+              py: 1.35,
+              borderRadius: 2.5,
+              fontWeight: 700,
+              fontSize: 15,
+              boxShadow: "0 8px 22px rgba(0, 168, 89, 0.3)",
+              "&:hover": {
+                background: "linear-gradient(135deg, #008F4C 0%, #006E3A 100%)",
+              },
             }}
           >
             Chat on WhatsApp
