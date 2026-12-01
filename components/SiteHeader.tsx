@@ -36,7 +36,8 @@ export default function SiteHeader({ siteName, whatsapp }: Props) {
   const path = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
 
-  const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const isActive = (href: string) =>
+    href === "/" ? path === "/" : path.startsWith(href);
   const wa = waLink(whatsapp, "Hello, I would like to make an enquiry.");
 
   return (
@@ -49,14 +50,18 @@ export default function SiteHeader({ siteName, whatsapp }: Props) {
         top: 0,
         left: 0,
         right: 0,
+        width: "100%",
+        maxWidth: "100vw",
+        overflow: "hidden",
         zIndex: 1100,
         backgroundImage: "url('/hero.webp')",
-        backgroundPosition: { xs: "center top", md: "top center" },
-        backgroundSize: "cover",
+        // Desktop: top center; Mobile: left top plain sunset sky area without palm trees
+        backgroundPosition: { xs: "left top", sm: "15% top", md: "top center" },
+        backgroundSize: { xs: "280% auto", sm: "180% auto", md: "cover" },
         backgroundRepeat: "no-repeat",
         backdropFilter: "blur(6px)",
         WebkitBackdropFilter: "blur(6px)",
-        borderBottom: "1px solid rgba(255, 255, 255, 0.2)",
+        borderBottom: "1px solid rgba(255, 255, 255, 0.25)",
       }}
     >
       <style
@@ -77,19 +82,43 @@ export default function SiteHeader({ siteName, whatsapp }: Props) {
       <Toolbar
         component="nav"
         aria-label="Main"
-        sx={{ maxWidth: 1200, width: "100%", mx: "auto", gap: 3, py: 1, px: { xs: 2, sm: 3 } }}
+        disableGutters
+        sx={{
+          maxWidth: 1200,
+          width: "100%",
+          minWidth: 0,
+          mx: "auto",
+          gap: { xs: 1, md: 3 },
+          py: 1,
+          px: { xs: 2, sm: 3 },
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
       >
         {/* Brand Logo */}
         <Link
           href="/"
           aria-label={`${siteName} home`}
-          style={{ display: "flex", marginRight: "auto", textDecoration: "none" }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            flexShrink: 0,
+            textDecoration: "none",
+          }}
         >
-         <Logo height={70} priority />
+          <Logo height={70} priority />
         </Link>
 
         {/* Desktop Navigation Links */}
-        <Box sx={{ display: { xs: "none", md: "flex" }, gap: 3, alignItems: "center" }}>
+        <Box
+          sx={{
+            display: { xs: "none", md: "flex" },
+            gap: 3,
+            alignItems: "center",
+            ml: "auto",
+          }}
+        >
           {NAV.map((n) => {
             const active = isActive(n.href);
             return (
@@ -102,7 +131,9 @@ export default function SiteHeader({ siteName, whatsapp }: Props) {
                     minWidth: 0,
                     fontWeight: active ? 700 : 500,
                     color: active ? "#FDE7B0" : "#FFFFFF",
-                    borderBottom: active ? "2.5px solid #FDE7B0" : "2.5px solid transparent",
+                    borderBottom: active
+                      ? "2.5px solid #FDE7B0"
+                      : "2.5px solid transparent",
                     textTransform: "none",
                     fontSize: 15,
                     "&:hover": { bgcolor: "transparent", color: "#FDE7B0" },
@@ -142,7 +173,17 @@ export default function SiteHeader({ siteName, whatsapp }: Props) {
 
         {/* Mobile Hamburger Icon */}
         <IconButton
-          sx={{ display: { md: "none" }, color: "#fff" }}
+          edge="end"
+          sx={{
+            display: { xs: "inline-flex", md: "none" },
+            color: "#FFFFFF",
+            bgcolor: "rgba(22, 38, 35, 0.35)",
+            border: "1px solid rgba(255, 255, 255, 0.4)",
+            borderRadius: 2,
+            p: 0.9,
+            flexShrink: 0,
+            "&:hover": { bgcolor: "rgba(22, 38, 35, 0.55)" },
+          }}
           onClick={() => setOpen(true)}
           aria-label="Open menu"
         >

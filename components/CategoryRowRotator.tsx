@@ -115,6 +115,7 @@ export default function CategoryRowRotator({ rows, whatsapp }: Props) {
     selectedRow?.key === "houseboat" ||
     selectedRow?.key === "house-boat" ||
     selectedRow?.key === "premium";
+    selectedRow?.key === "deluxe"
 
   const handleSendWhatsApp = () => {
     let isValid = true;
@@ -175,13 +176,19 @@ Thank you! 🧜‍♀️💙`;
     <>
       <Box
         sx={{
-          display: "flex",
-          flexDirection: "column",
-          gap: { xs: 4, md: 5 },
+          display: { xs: "flex", md: "grid" },
+          flexDirection: { xs: "column", md: "unset" },
+          // Desktop: 4 cards per row; remaining cards wrap naturally to the next row below
+          gridTemplateColumns: {
+            md: "repeat(4, minmax(0, 1fr))",
+          },
+          gap: { xs: 4, md: 2.5 },
+          alignItems: "stretch",
         }}
       >
         {rows.map((row, idx) => {
-          const imgs = row.images.length > 0 ? row.images : ["/hero.webp"];
+          const imgs =
+            row.images.length > 0 ? row.images : ["/1000608779.jpg"];
           const currentIndex = tick % imgs.length;
           const currentSrc = imgs[currentIndex];
           const isPremium = row.key === "premium";
@@ -189,7 +196,8 @@ Thank you! 🧜‍♀️💙`;
           const showFoodSection =
             Boolean(row.showFoodMenu) ||
             row.key === "premium" ||
-            row.key === "houseboat";
+            row.key === "houseboat" ||
+            row.key === "deluxe";
 
           return (
             <Box
@@ -199,36 +207,29 @@ Thank you! 🧜‍♀️💙`;
                 bgcolor: "#FFFFFF",
                 border: isPremium
                   ? "1.5px solid rgba(198, 151, 73, 0.65)"
-                  : "1px solid rgba(22, 38, 35, 0.1)",
+                  : "1px solid rgba(22, 38, 35, 0.12)",
                 borderRadius: 4,
                 overflow: "hidden",
                 boxShadow: isPremium
-                  ? "0 16px 40px rgba(22, 38, 35, 0.1), 0 0 0 1px rgba(198, 151, 73, 0.16)"
-                  : "0 10px 28px rgba(22, 38, 35, 0.06)",
+                  ? "0 14px 34px rgba(22, 38, 35, 0.1)"
+                  : "0 8px 24px rgba(22, 38, 35, 0.06)",
                 display: "flex",
-                flexDirection: { xs: "column", md: "row" },
-                alignItems: { xs: "stretch", md: "center" },
+                flexDirection: "column",
+                justifyContent: "space-between",
                 transition: "transform 0.3s ease, box-shadow 0.3s ease",
                 "&:hover": {
-                  transform: "translateY(-3px)",
-                  boxShadow: "0 20px 44px rgba(22, 38, 35, 0.12)",
+                  transform: "translateY(-4px)",
+                  boxShadow: "0 18px 38px rgba(22, 38, 35, 0.12)",
                 },
               }}
             >
-              {/* Left on Desktop / Top on Mobile: Taller image box with throw-in pop effect */}
-              <Box
-                sx={{
-                  p: { xs: 1.5, sm: 2, md: 2.5 },
-                  width: { xs: "100%", md: "44%" },
-                  flexShrink: 0,
-                  display: "flex",
-                }}
-              >
+              {/* Top Image Box */}
+              <Box sx={{ p: { xs: 1.5, md: 1.5 } }}>
                 <Box
                   sx={{
                     position: "relative",
                     width: "100%",
-                    height: { xs: 430, sm: 480, md: 410 },
+                    height: { xs: 380, sm: 430, md: 205 },
                     borderRadius: 3,
                     overflow: "hidden",
                     bgcolor: "#162623",
@@ -251,133 +252,137 @@ Thank you! 🧜‍♀️💙`;
                   <Box
                     sx={{
                       position: "absolute",
-                      top: 14,
-                      left: 14,
-                      px: 1.5,
-                      py: 0.5,
+                      top: 10,
+                      left: 10,
+                      px: 1.25,
+                      py: 0.45,
                       borderRadius: 999,
                       bgcolor: isPremium
                         ? "rgba(180, 131, 52, 0.95)"
-                        : "rgba(22, 38, 35, 0.84)",
+                        : "rgba(22, 38, 35, 0.85)",
                       backdropFilter: "blur(6px)",
                       color: "#FFFFFF",
-                      fontSize: 11,
+                      fontSize: { xs: 10.5, md: 10 },
                       fontWeight: 700,
-                      letterSpacing: 1.1,
+                      letterSpacing: 0.8,
                       textTransform: "uppercase",
                       display: "inline-flex",
                       alignItems: "center",
-                      gap: 0.6,
+                      gap: 0.5,
+                      maxWidth: "calc(100% - 20px)",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
                       zIndex: 2,
                     }}
                   >
-                    {isPremium && <AutoAwesomeIcon sx={{ fontSize: 13 }} />}
+                    {isPremium && <AutoAwesomeIcon sx={{ fontSize: 12 }} />}
                     0{idx + 1} • {row.subtitleTag}
                   </Box>
                 </Box>
               </Box>
 
-              {/* Right on Desktop / Bottom on Mobile: Content & Actions */}
+              {/* Card Body & Buttons */}
               <Box
                 sx={{
                   flex: 1,
-                  px: { xs: 2.5, sm: 3.5, md: 4.5 },
-                  pt: { xs: 1, md: 3.5 },
-                  pb: { xs: 3.25, sm: 3.75, md: 3.5 },
+                  px: { xs: 2.5, md: 2.25 },
+                  pt: { xs: 0.75, md: 0.75 },
+                  pb: { xs: 3, md: 2.5 },
                   display: "flex",
                   flexDirection: "column",
-                  justifyContent: "center",
-                  gap: 1.75,
+                  justifyContent: "space-between",
+                  gap: { xs: 1.5, md: 1.5 },
                 }}
               >
                 <Box>
                   <Typography
                     sx={{
-                      fontSize: 11.5,
+                      display: { xs: "block", md: "none" },
+                      fontSize: 11,
                       fontWeight: 800,
-                      letterSpacing: 1.6,
+                      letterSpacing: 1.4,
                       textTransform: "uppercase",
                       color: "#B48334",
-                      mb: 0.5,
+                      mb: 0.4,
                     }}
                   >
                     {row.subtitleTag}
                   </Typography>
+
                   <Typography
                     variant="h2"
                     sx={{
                       fontFamily: "serif",
-                      fontSize: { xs: 26, md: 33 },
+                      fontSize: { xs: 25, md: 21 },
                       fontWeight: 700,
                       color: "#162623",
                       lineHeight: 1.2,
+                      mb: 0.75,
                     }}
                   >
                     {displayTitle}
                   </Typography>
-                </Box>
 
-                <Box
-                  sx={{
-                    width: 52,
-                    height: 2.5,
-                    borderRadius: 2,
-                    bgcolor: "#C69749",
-                  }}
-                />
-
-                <Typography
-                  sx={{
-                    fontSize: { xs: 15, md: 15.8 },
-                    color: "#4A5855",
-                    lineHeight: 1.7,
-                  }}
-                >
-                  {row.description}
-                </Typography>
-
-                {showFoodSection && (
-                  <Box
-                    onClick={() => handleOpenFood(row)}
+                  <Typography
                     sx={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 0.75,
-                      color: "#009450",
-                      fontSize: 14,
-                      fontWeight: 700,
-                      cursor: "pointer",
-                      width: "fit-content",
-                      "&:hover": { textDecoration: "underline" },
+                      fontSize: { xs: 14.5, md: 13.5 },
+                      color: "#4A5855",
+                      lineHeight: 1.65,
+                      display: "-webkit-box",
+                      WebkitLineClamp: { xs: 4, md: 4 },
+                      WebkitBoxOrient: "vertical",
+                      overflow: "hidden",
                     }}
                   >
-                    <RestaurantMenuIcon sx={{ fontSize: 17 }} />
-                    <span>View Food &amp; Menu Details →</span>
-                  </Box>
-                )}
+                    {row.description}
+                  </Typography>
+
+                  {showFoodSection && (
+                    <Box
+                      onClick={() => handleOpenFood(row)}
+                      sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 0.65,
+                        color: "#009450",
+                        fontSize: { xs: 13.5, md: 12.5 },
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        mt: 1.1,
+                        "&:hover": { textDecoration: "underline" },
+                      }}
+                    >
+                      <RestaurantMenuIcon sx={{ fontSize: 15 }} />
+                      <span>View Food &amp; Menu Details →</span>
+                    </Box>
+                  )}
+                </Box>
 
                 <Stack
-                  direction={{ xs: "column", sm: "row" }}
-                  spacing={1.5}
-                  sx={{ pt: 1 }}
+                  direction={{ xs: "row", md: "column" }}
+                  spacing={1.1}
+                  sx={{ pt: 0.5 }}
                 >
                   <Button
                     type="button"
+                    fullWidth
                     variant="contained"
                     onClick={() => handleOpenEnquiry(row)}
-                    startIcon={<WhatsAppIcon />}
+                    startIcon={
+                      <WhatsAppIcon sx={{ fontSize: "16px !important" }} />
+                    }
                     sx={{
-                      width: { xs: "100%", sm: "auto" },
                       background:
                         "linear-gradient(135deg, #00A859 0%, #008F4C 100%)",
                       color: "#fff",
                       textTransform: "none",
-                      px: 3,
-                      py: 1.25,
+                      px: { xs: 2, md: 1.75 },
+                      py: { xs: 1.1, md: 0.95 },
                       borderRadius: 2.5,
                       fontWeight: 700,
-                      fontSize: 14.5,
-                      boxShadow: "0 6px 18px rgba(0, 168, 89, 0.25)",
+                      fontSize: { xs: 13.5, md: 13 },
+                      boxShadow: "0 4px 14px rgba(0, 168, 89, 0.25)",
                       "&:hover": {
                         background:
                           "linear-gradient(135deg, #008F4C 0%, #00753E 100%)",
@@ -389,22 +394,24 @@ Thank you! 🧜‍♀️💙`;
 
                   <Button
                     component={Link}
-                    href={"/houseboats"}
+                    href={row.moreHref || "/houseboats"}
+                    fullWidth
                     variant="outlined"
-                    endIcon={<ArrowForwardIcon />}
+                    endIcon={
+                      <ArrowForwardIcon sx={{ fontSize: "15px !important" }} />
+                    }
                     sx={{
-                      width: { xs: "100%", sm: "auto" },
                       borderColor: "#162623",
-                      borderWidth: "1.5px",
+                      borderWidth: "1.2px",
                       color: "#162623",
                       textTransform: "none",
-                      px: 3,
-                      py: 1.25,
+                      px: { xs: 2, md: 1.75 },
+                      py: { xs: 1.05, md: 0.9 },
                       borderRadius: 2.5,
                       fontWeight: 700,
-                      fontSize: 14.5,
+                      fontSize: { xs: 13.5, md: 13 },
                       "&:hover": {
-                        borderWidth: "1.5px",
+                        borderWidth: "1.2px",
                         borderColor: "#C69749",
                         bgcolor: "#162623",
                         color: "#FFFFFF",

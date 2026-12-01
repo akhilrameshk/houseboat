@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Box } from "@mui/material";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import FloatingButtons from "@/components/FloatingButtons";
@@ -21,12 +22,27 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const settings = await getSettings();
   return (
-    <>
+    <Box
+      sx={{
+        minHeight: "100vh",
+        width: "100%",
+        maxWidth: "100vw",
+        overflowX: "clip",
+      }}
+    >
       <JsonLd data={[businessLd(settings), websiteLd(settings)]} />
-      <SiteHeader siteName={settings.siteName} whatsapp={settings.whatsappNumber} />
-      <main id="main">{children}</main>
+      <SiteHeader
+        siteName={settings.siteName}
+        whatsapp={settings.whatsappNumber}
+      />
+      <Box component="main" id="main" sx={{ width: "100%", overflowX: "clip" }}>
+        {children}
+      </Box>
       <SiteFooter settings={settings} />
-      <FloatingButtons whatsapp={settings.whatsappNumber} phone={settings.callNumber || settings.whatsappNumber} />
-    </>
+      <FloatingButtons
+        whatsapp={settings.whatsappNumber}
+        phone={settings.callNumber || settings.whatsappNumber}
+      />
+    </Box>
   );
 }

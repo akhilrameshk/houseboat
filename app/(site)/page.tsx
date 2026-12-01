@@ -31,6 +31,8 @@ import type { BoatDTO, BoatTypeDTO } from "@/types";
 
 export const dynamic = "force-dynamic";
 
+const HERO_IMAGE_FILE = "/hero.webp";
+
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   return buildMetadata({
@@ -38,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Alleppey Mermaid Houseboats: houseboat day cruises, overnight stays, kayaking and shikara rides on the Alappuzha backwaters. AC & non-AC. Enquire on WhatsApp.",
     path: "/",
-    image: s.heroImage ? cdn(s.heroImage, 1200) : "/hero.webp",
+    image: s.heroImage ? cdn(s.heroImage, 1200) : HERO_IMAGE_FILE,
     keywords: [
       "alleppey houseboat booking",
       "luxury houseboat tours alleppey",
@@ -56,37 +58,13 @@ const FEATURES: [SvgIconComponent, string][] = [
   [TuneIcon, "Custom Packages Available"],
 ];
 
-const unsplash = (id: string) =>
-  `https://images.unsplash.com/${id}?q=80&w=1000&auto=format&fit=crop`;
-
 const SAMPLE_IMAGES: Record<string, string[]> = {
-  premium: [
-    unsplash("photo-1544551763-46a013bb70d5"),
-    unsplash("photo-1590490360182-c33d57733427"),
-    unsplash("photo-1602216056096-3b40cc0c9944"),
-  ],
-  houseboat: [
-    unsplash("photo-1544551763-46a013bb70d5"),
-    unsplash("photo-1602216056096-3b40cc0c9944"),
-    unsplash("photo-1596178065887-1198b6148b2b"),
-    unsplash("photo-1590490360182-c33d57733427"),
-    unsplash("photo-1507525428034-b723cf961d3e"),
-  ],
-  kayaking: [
-    unsplash("photo-1596178065887-1198b6148b2b"),
-    unsplash("photo-1502680390469-be75c86b636f"),
-    unsplash("photo-1544551763-46a013bb70d5"),
-  ],
-  speedboat: [
-    unsplash("photo-1590490360182-c33d57733427"),
-    unsplash("photo-1544551763-46a013bb70d5"),
-    unsplash("photo-1602216056096-3b40cc0c9944"),
-  ],
-  "village-tour": [
-    unsplash("photo-1602216056096-3b40cc0c9944"),
-    unsplash("photo-1596178065887-1198b6148b2b"),
-    unsplash("photo-1544551763-46a013bb70d5"),
-  ],
+  premium: [HERO_IMAGE_FILE],
+   deluxe : [HERO_IMAGE_FILE],
+  houseboat: [HERO_IMAGE_FILE],
+  kayaking: [HERO_IMAGE_FILE],
+  speedboat: [HERO_IMAGE_FILE],
+  "village-tour": [HERO_IMAGE_FILE],
 };
 
 const CATEGORY_CONTENT: Record<
@@ -102,6 +80,12 @@ const CATEGORY_CONTENT: Record<
     description:
       "Indulge in our flagship luxury houseboats crafted with panoramic glass lounges, private upper decks, plush AC suites, and dedicated personal crew for an unforgettable backwater retreat.",
     moreHref: "/boats?type=premium",
+  },
+   deluxe : {
+    subtitleTag: "Signature Luxury Collection",
+    description:
+      "Indulge in our flagship luxury houseboats crafted with panoramic glass lounges, private upper decks, plush AC suites, and dedicated personal crew for an unforgettable backwater retreat.",
+    moreHref: "/boats?type=deluxe",
   },
   houseboat: {
     subtitleTag: "Classic Backwater Cruises",
@@ -131,6 +115,7 @@ const CATEGORY_CONTENT: Record<
 
 const REQUIRED_ORDER = [
   { key: "premium", defaultTitle: "Premium" },
+  { key: "deluxe", defaultTitle: "Deluxe" },
   { key: "houseboat", defaultTitle: "Houseboat" },
   { key: "kayaking", defaultTitle: "Kayaking" },
   { key: "speedboat", defaultTitle: "Speedboat" },
@@ -153,8 +138,8 @@ function normalizeTypeKey(raw?: string): string {
 }
 
 function resolveImageUrl(url: string): string {
-  if (!url) return unsplash("photo-1544551763-46a013bb70d5");
-  return url.startsWith("http") ? url : cdn(url, 1000);
+  if (!url) return HERO_IMAGE_FILE;
+  return url.startsWith("http") || url.startsWith("/") ? url : cdn(url, 1000);
 }
 
 export default async function HomePage() {
@@ -218,7 +203,7 @@ export default async function HomePage() {
       title,
       subtitleTag: content.subtitleTag,
       description: content.description,
-      showFoodMenu: key === "premium" || key === "houseboat",
+      showFoodMenu: key === "premium" || key === "houseboat" || key === "deluxe",
       moreHref: content.moreHref,
       images,
       waMessage: `Hello Alleppey Mermaid Houseboats! I would like to enquire about ${title}.`,
@@ -227,6 +212,9 @@ export default async function HomePage() {
 
   const whatsapp = settings.whatsappNumber || "919846507716";
   const defaultWa = waLink(whatsapp, "Hello, I would like to make an enquiry.");
+  const heroImageSrc = settings.heroImage
+    ? resolveImageUrl(settings.heroImage)
+    : HERO_IMAGE_FILE;
 
   return (
     <Box
@@ -234,21 +222,39 @@ export default async function HomePage() {
         bgcolor: "#FAF7F2",
         color: "#162623",
         minHeight: "100vh",
+        width: "100%",
+        overflowX: "clip",
       }}
     >
       {boats.length > 0 && <JsonLd data={itemListLd(boats)} />}
 
-      {/* 1. Hero Section */}
-      <Hero
-        size="large"
-        eyebrow="✨ ALLEPPEY MERMAID HOUSEBOATS"
-        title="Luxury Houseboat Tours in Alleppey"
-        subtitle="Sail through serene backwaters, lush green paddy fields and traditional villages. Experience the real Kerala sunset."
+      {/* Hero Section */}
+      <Box
+        sx={{
+          position: "relative",
+          width: "100%",
+          overflow: "hidden",
+          backgroundImage: `url("${heroImageSrc}")`,
+          backgroundSize: "cover",
+          backgroundPosition: { xs: "72% center", sm: "65% center", md: "center" },
+          backgroundRepeat: "no-repeat",
+          "& > *": {
+            backgroundImage: "none !important",
+            backgroundColor: "transparent !important",
+          },
+        }}
       >
-        <HeroActions waLink={defaultWa} />
-      </Hero>
+        <Hero
+          size="large"
+          eyebrow="✨ ALLEPPEY MERMAID HOUSEBOATS"
+          title="Luxury Houseboat Tours in Alleppey"
+          subtitle="Sail through serene backwaters, lush green paddy fields and traditional villages. Experience the real Kerala sunset."
+        >
+          <HeroActions waLink={defaultWa} />
+        </Hero>
+      </Box>
 
-      {/* 2. Warm Ivory & Gold Feature Strip (No Blue) */}
+      {/* Feature Strip */}
       <Box
         sx={{
           bgcolor: "#F2ECE1",
@@ -287,7 +293,7 @@ export default async function HomePage() {
         </Container>
       </Box>
 
-      {/* 3. Backwater Collection */}
+      {/* Backwater Collection */}
       <Container maxWidth="lg" component="section" sx={{ py: { xs: 5.5, md: 7.5 } }}>
         <Box
           sx={{
@@ -339,7 +345,7 @@ export default async function HomePage() {
         <CategoryRowRotator rows={rows} whatsapp={whatsapp} />
       </Container>
 
-      {/* 4. Google Review Section */}
+      {/* Google Review Section */}
       <Container maxWidth="lg" component="section" sx={{ pt: 2, pb: 4.5 }}>
         <Box
           sx={{
@@ -400,7 +406,7 @@ export default async function HomePage() {
         </Box>
       </Container>
 
-      {/* 5. FAQ Section */}
+      {/* FAQ Section */}
       <Container maxWidth="md" component="section" sx={{ pt: 2, pb: 4.5 }}>
         <Box
           sx={{
@@ -415,7 +421,7 @@ export default async function HomePage() {
         </Box>
       </Container>
 
-      {/* 6. Warm Champagne-Gold / Deep Forest Luxury Enquiry Banner (Replaced Dark Blue) */}
+      {/* Luxury Enquiry Banner */}
       <Container maxWidth="lg" component="section" sx={{ pt: 2, pb: 9 }}>
         <Box
           sx={{
