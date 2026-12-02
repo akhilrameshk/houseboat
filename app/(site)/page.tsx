@@ -7,6 +7,7 @@ import RestaurantIcon from "@mui/icons-material/Restaurant";
 import AcUnitIcon from "@mui/icons-material/AcUnit";
 import VerifiedUserIcon from "@mui/icons-material/VerifiedUser";
 import TuneIcon from "@mui/icons-material/Tune";
+import HotelIcon from "@mui/icons-material/Hotel";
 import StarIcon from "@mui/icons-material/Star";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 
@@ -57,6 +58,7 @@ const FEATURES: [SvgIconComponent, string][] = [
   [AcUnitIcon, "AC & Non-AC Options"],
   [VerifiedUserIcon, "Safe & Reliable Service"],
   [TuneIcon, "Custom Packages Available"],
+  [HotelIcon, "1 to 10 rooms available"],
 ];
 
 const SAMPLE_IMAGES: Record<string, string[]> = {
