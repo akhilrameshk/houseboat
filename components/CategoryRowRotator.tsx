@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Box,
@@ -21,28 +21,12 @@ import {
   Tabs,
   TextField,
   Typography,
-  keyframes,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
-
-const throwInPop = keyframes`
-  0% {
-    opacity: 0.25;
-    transform: scale(0.84) translateY(28px) rotate(-1.5deg);
-  }
-  65% {
-    opacity: 1;
-    transform: scale(1.03) translateY(-5px) rotate(0.4deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0) rotate(0deg);
-  }
-`;
 
 export interface CategoryRowItem {
   key: string;
@@ -60,13 +44,172 @@ interface Props {
   whatsapp: string;
 }
 
-function formatDisplayTitle(raw: string): string {
+const SPELLING_FIXES: Record<string, string> = {
+  delux: "Deluxe",
+  deluxe: "Deluxe",
+  lexury: "Luxury",
+  luxry: "Luxury",
+  luxury: "Luxury",
+  premium: "Premium",
+  houseboat: "Houseboat",
+  "house-boat": "Houseboat",
+  shikara: "Shikara",
+  "shikara-boat": "Shikara",
+  shikkara: "Shikara",
+  "shikkara-boat": "Shikara",
+  kayaking: "Kayaking",
+  speedboat: "Speedboat",
+  "village-tour": "Village Tour",
+};
+
+function formatDisplayTitle(raw: string, key?: string): string {
+  const normalizedKey = (key || raw || "").trim().toLowerCase();
+  if (SPELLING_FIXES[normalizedKey]) {
+    return SPELLING_FIXES[normalizedKey];
+  }
   const cleaned = raw.replace(/^\.+/, "").trim();
   if (!cleaned) return "Backwater Experience";
   return cleaned
     .split(/\s+/)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word) => {
+      const lower = word.toLowerCase();
+      if (SPELLING_FIXES[lower]) return SPELLING_FIXES[lower];
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
     .join(" ");
+}
+
+const HOUSEBOAT_KEYS = new Set([
+  "luxury",
+  "lexury",
+  "luxry",
+  "premium",
+  "deluxe",
+  "delux",
+  "houseboat",
+  "house-boat",
+]);
+
+function CategoryImageSlider({
+  images,
+  altPrefix,
+  tick,
+}: {
+  images: string[];
+  altPrefix: string;
+  tick: number;
+}) {
+  const imgs = images.length > 0 ? images : ["/hero.webp"];
+  const hasMultiple = imgs.length > 1;
+
+  const [loadedMap, setLoadedMap] = useState<Record<number, boolean>>({
+    0: true,
+  });
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [boxHeight, setBoxHeight] = useState<number | undefined>(undefined);
+  const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
+
+  const updateHeightForIndex = (idx: number) => {
+    const el = imgRefs.current[idx];
+    if (el && el.clientHeight > 0) {
+      setBoxHeight(el.clientHeight);
+    }
+  };
+
+  // Preload images smoothly without triggering flickers
+  useEffect(() => {
+    if (!hasMultiple || typeof window === "undefined") return;
+    imgs.forEach((src, idx) => {
+      if (idx === 0) return;
+      const preloader = new window.Image();
+      preloader.onload = () => {
+        setLoadedMap((prev) => ({ ...prev, [idx]: true }));
+      };
+      preloader.src = src;
+    });
+  }, [imgs, hasMultiple]);
+
+  // Advance only when the next image is loaded so mobile data users never see a flash
+  useEffect(() => {
+    if (!hasMultiple || tick === 0) return;
+    const candidateIdx = tick % imgs.length;
+    if (loadedMap[candidateIdx] || candidateIdx === 0) {
+      setActiveIndex(candidateIdx);
+      requestAnimationFrame(() => updateHeightForIndex(candidateIdx));
+    }
+  }, [tick, hasMultiple, imgs.length, loadedMap]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onResize = () => updateHeightForIndex(activeIndex);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [activeIndex]);
+
+  if (!hasMultiple) {
+    return (
+      <Box
+        component="img"
+        src={imgs[0]}
+        alt={`${altPrefix} preview 1`}
+        loading="eager"
+        decoding="async"
+        sx={{
+          width: "100%",
+          height: "auto",
+          display: "block",
+        }}
+      />
+    );
+  }
+
+  return (
+    <Box
+      sx={{
+        position: "relative",
+        width: "100%",
+        height: boxHeight ? `${boxHeight}px` : "auto",
+        transition: "height 0.45s cubic-bezier(0.4, 0, 0.2, 1)",
+        overflow: "hidden",
+      }}
+    >
+      {imgs.map((src, i) => {
+        const isCurrent = i === activeIndex;
+        return (
+          <Box
+            key={`${src}-${i}`}
+            ref={(el: HTMLImageElement | null) => {
+              imgRefs.current[i] = el;
+            }}
+            component="img"
+            src={src}
+            alt={`${altPrefix} preview ${i + 1}`}
+            loading="eager"
+            decoding="async"
+            onLoad={() => {
+              setLoadedMap((prev) => ({ ...prev, [i]: true }));
+              if (i === activeIndex) {
+                updateHeightForIndex(i);
+              }
+            }}
+            sx={{
+              width: "100%",
+              height: "auto",
+              display: "block",
+              position: i === 0 && !boxHeight ? "relative" : "absolute",
+              top: 0,
+              left: 0,
+              opacity: isCurrent ? 1 : 0,
+              transform: isCurrent ? "translateX(0)" : "translateX(24px)",
+              transition:
+                "opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1), transform 0.85s cubic-bezier(0.4, 0, 0.2, 1)",
+              pointerEvents: isCurrent ? "auto" : "none",
+            }}
+          />
+        );
+      })}
+    </Box>
+  );
 }
 
 export default function CategoryRowRotator({ rows, whatsapp }: Props) {
@@ -111,11 +254,13 @@ export default function CategoryRowRotator({ rows, whatsapp }: Props) {
     setOpenEnquiry(true);
   };
 
-  const isBoatOrPremium =
-    selectedRow?.key === "houseboat" ||
-    selectedRow?.key === "house-boat" ||
-    selectedRow?.key === "premium";
-    selectedRow?.key === "deluxe"
+  const isBoatOrPremium = selectedRow
+    ? HOUSEBOAT_KEYS.has(selectedRow.key.toLowerCase())
+    : false;
+
+  const selectedCategoryTitle = selectedRow
+    ? formatDisplayTitle(selectedRow.title, selectedRow.key)
+    : "Cruise";
 
   const handleSendWhatsApp = () => {
     let isValid = true;
@@ -135,10 +280,6 @@ export default function CategoryRowRotator({ rows, whatsapp }: Props) {
 
     if (!isValid) return;
 
-    const categoryLabel = selectedRow
-      ? formatDisplayTitle(selectedRow.title)
-      : "Backwater Cruise";
-
     const message = `✨ *ALLEPPEY MERMAID HOUSEBOATS* ✨
 🌊 _Experience Serene Backwaters in Luxury_ 🧜‍♀️⛵
 
@@ -150,7 +291,7 @@ Hi Team, I would like to inquire about booking a cruise. Here are my trip detail
 - *Contact Number:* ${phone}
 
 📅 *BOOKING DETAILS*
-- *Category / Package:* ${categoryLabel}
+- *Category / Package:* ${selectedCategoryTitle}
 - *Arrival Date:* ${arrivalDate || "N/A"}
 - *Trip Package:* ${isBoatOrPremium ? tripType : "Standard Experience"}
 ${isBoatOrPremium ? `• *Rooms Required:* ${rooms}` : ""}
@@ -178,7 +319,6 @@ Thank you! 🧜‍♀️💙`;
         sx={{
           display: { xs: "flex", md: "grid" },
           flexDirection: { xs: "column", md: "unset" },
-          // Desktop: 4 cards per row; remaining cards wrap naturally to the next row below
           gridTemplateColumns: {
             md: "repeat(4, minmax(0, 1fr))",
           },
@@ -187,17 +327,12 @@ Thank you! 🧜‍♀️💙`;
         }}
       >
         {rows.map((row, idx) => {
-          const imgs =
-            row.images.length > 0 ? row.images : ["/1000608779.jpg"];
-          const currentIndex = tick % imgs.length;
-          const currentSrc = imgs[currentIndex];
-          const isPremium = row.key === "premium";
-          const displayTitle = formatDisplayTitle(row.title);
+          const normalizedKey = row.key.toLowerCase();
+          const isHighlight =
+            normalizedKey === "luxury" || normalizedKey === "premium";
+          const displayTitle = formatDisplayTitle(row.title, row.key);
           const showFoodSection =
-            Boolean(row.showFoodMenu) ||
-            row.key === "premium" ||
-            row.key === "houseboat" ||
-            row.key === "deluxe";
+            Boolean(row.showFoodMenu) || HOUSEBOAT_KEYS.has(normalizedKey);
 
           return (
             <Box
@@ -205,48 +340,40 @@ Thank you! 🧜‍♀️💙`;
               sx={{
                 position: "relative",
                 bgcolor: "#FFFFFF",
-                border: isPremium
+                border: isHighlight
                   ? "1.5px solid rgba(198, 151, 73, 0.65)"
                   : "1px solid rgba(22, 38, 35, 0.12)",
                 borderRadius: 4,
                 overflow: "hidden",
-                boxShadow: isPremium
+                boxShadow: isHighlight
                   ? "0 14px 34px rgba(22, 38, 35, 0.1)"
                   : "0 8px 24px rgba(22, 38, 35, 0.06)",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                transition: "transform 0.3s ease, box-shadow 0.3s ease",
+                transition:
+                  "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
                 "&:hover": {
                   transform: "translateY(-4px)",
                   boxShadow: "0 18px 38px rgba(22, 38, 35, 0.12)",
                 },
               }}
             >
-              {/* Top Image Box */}
+              {/* Top Image Box — natural width (100%) & height (auto) with smooth cross-slide */}
               <Box sx={{ p: { xs: 1.5, md: 1.5 } }}>
                 <Box
                   sx={{
                     position: "relative",
                     width: "100%",
-                    height: { xs: 380, sm: 430, md: 205 },
                     borderRadius: 3,
                     overflow: "hidden",
-                    bgcolor: "#162623",
+                    lineHeight: 0,
                   }}
                 >
-                  <Box
-                    key={`${row.key}-${currentIndex}-${tick}`}
-                    component="img"
-                    src={currentSrc}
-                    alt={`${displayTitle} preview ${currentIndex + 1}`}
-                    sx={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      display: "block",
-                      animation: `${throwInPop} 0.65s cubic-bezier(0.22, 1.35, 0.36, 1) both`,
-                    }}
+                  <CategoryImageSlider
+                    images={row.images}
+                    altPrefix={displayTitle}
+                    tick={tick}
                   />
 
                   <Box
@@ -257,7 +384,7 @@ Thank you! 🧜‍♀️💙`;
                       px: 1.25,
                       py: 0.45,
                       borderRadius: 999,
-                      bgcolor: isPremium
+                      bgcolor: isHighlight
                         ? "rgba(180, 131, 52, 0.95)"
                         : "rgba(22, 38, 35, 0.85)",
                       backdropFilter: "blur(6px)",
@@ -269,6 +396,7 @@ Thank you! 🧜‍♀️💙`;
                       display: "inline-flex",
                       alignItems: "center",
                       gap: 0.5,
+                      lineHeight: 1.2,
                       maxWidth: "calc(100% - 20px)",
                       whiteSpace: "nowrap",
                       overflow: "hidden",
@@ -276,7 +404,7 @@ Thank you! 🧜‍♀️💙`;
                       zIndex: 2,
                     }}
                   >
-                    {isPremium && <AutoAwesomeIcon sx={{ fontSize: 12 }} />}
+                    {isHighlight && <AutoAwesomeIcon sx={{ fontSize: 12 }} />}
                     0{idx + 1} • {row.subtitleTag}
                   </Box>
                 </Box>
@@ -451,7 +579,9 @@ Thank you! 🧜‍♀️💙`;
         >
           <Stack direction="row" spacing={1} alignItems="center">
             <RestaurantMenuIcon sx={{ color: "#00A859" }} />
-            <span>Onboard Food &amp; Beverage Menu</span>
+            <span>
+              {selectedCategoryTitle} — Food &amp; Beverage Menu
+            </span>
           </Stack>
           <IconButton onClick={() => setOpenFoodModal(false)}>
             <CloseIcon />
@@ -686,7 +816,7 @@ Thank you! 🧜‍♀️💙`;
             fontSize={19}
             sx={{ lineHeight: 1.2 }}
           >
-            Book {selectedRow ? formatDisplayTitle(selectedRow.title) : "Cruise"}
+            Book {selectedCategoryTitle}
           </Typography>
           <Typography
             variant="body2"

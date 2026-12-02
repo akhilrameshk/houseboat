@@ -38,12 +38,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata({
     title: "Alleppey Mermaid Houseboats | Luxury Houseboat Tours Kerala",
     description:
-      "Alleppey Mermaid Houseboats: houseboat day cruises, overnight stays, kayaking and shikara rides on the Alappuzha backwaters. AC & non-AC. Enquire on WhatsApp.",
+      "Alleppey Mermaid Houseboats: houseboat day cruises, overnight stays, kayaking, shikara rides and village tours on the Alappuzha backwaters. AC & non-AC. Enquire on WhatsApp.",
     path: "/",
     image: s.heroImage ? cdn(s.heroImage, 1200) : HERO_IMAGE_FILE,
     keywords: [
       "alleppey houseboat booking",
       "luxury houseboat tours alleppey",
+      "shikara boat ride alleppey",
       "kerala backwaters houseboat",
       "alappuzha houseboat packages",
     ],
@@ -59,9 +60,11 @@ const FEATURES: [SvgIconComponent, string][] = [
 ];
 
 const SAMPLE_IMAGES: Record<string, string[]> = {
+  luxury: [HERO_IMAGE_FILE],
   premium: [HERO_IMAGE_FILE],
-   deluxe : [HERO_IMAGE_FILE],
+  deluxe: [HERO_IMAGE_FILE],
   houseboat: [HERO_IMAGE_FILE],
+  shikara: [HERO_IMAGE_FILE],
   kayaking: [HERO_IMAGE_FILE],
   speedboat: [HERO_IMAGE_FILE],
   "village-tour": [HERO_IMAGE_FILE],
@@ -75,16 +78,22 @@ const CATEGORY_CONTENT: Record<
     moreHref: string;
   }
 > = {
-  premium: {
-    subtitleTag: "Signature Luxury Collection",
+  luxury: {
+    subtitleTag: "Ultra-Luxury Backwater Suites",
     description:
-      "Indulge in our flagship luxury houseboats crafted with panoramic glass lounges, private upper decks, plush AC suites, and dedicated personal crew for an unforgettable backwater retreat.",
+      "Experience unmatched elegance aboard our ultra-luxury houseboats featuring expansive glass-walled lounges, private sun decks, bespoke interiors, and attentive onboard hospitality.",
+    moreHref: "/boats?type=luxury",
+  },
+  premium: {
+    subtitleTag: "Signature Premium Collection",
+    description:
+      "Indulge in our flagship premium houseboats crafted with panoramic lounges, private upper decks, plush AC suites, and dedicated personal crew for an unforgettable backwater retreat.",
     moreHref: "/boats?type=premium",
   },
-   deluxe : {
-    subtitleTag: "Signature Luxury Collection",
+  deluxe: {
+    subtitleTag: "Comfort & Scenic Value",
     description:
-      "Indulge in our flagship luxury houseboats crafted with panoramic glass lounges, private upper decks, plush AC suites, and dedicated personal crew for an unforgettable backwater retreat.",
+      "Enjoy a relaxing backwater cruise aboard well-appointed deluxe houseboats with cozy air-conditioned bedrooms, open sit-out decks, and freshly prepared traditional Kerala meals.",
     moreHref: "/boats?type=deluxe",
   },
   houseboat: {
@@ -92,6 +101,12 @@ const CATEGORY_CONTENT: Record<
     description:
       "Drift serenely along palm-fringed canals and expansive Vembanad waters aboard authentic wooden Kerala houseboats—tailored for couples, families, and private group getaways.",
     moreHref: "/boats?type=houseboat",
+  },
+  shikara: {
+    subtitleTag: "Scenic Backwater & Canal Rides",
+    description:
+      "Cruise peacefully through narrow canals, coconut groves, and quiet backwater stretches aboard a traditional Shikara boat—ideal for couples, families, and flexible daytime or sunset rides.",
+    moreHref: "/boats?type=shikara",
   },
   kayaking: {
     subtitleTag: "Guided Eco-Paddle Trails",
@@ -114,9 +129,11 @@ const CATEGORY_CONTENT: Record<
 };
 
 const REQUIRED_ORDER = [
+  { key: "luxury", defaultTitle: "Luxury" },
   { key: "premium", defaultTitle: "Premium" },
   { key: "deluxe", defaultTitle: "Deluxe" },
   { key: "houseboat", defaultTitle: "Houseboat" },
+  { key: "shikara", defaultTitle: "Shikara" },
   { key: "kayaking", defaultTitle: "Kayaking" },
   { key: "speedboat", defaultTitle: "Speedboat" },
   { key: "village-tour", defaultTitle: "Village Tour" },
@@ -124,7 +141,17 @@ const REQUIRED_ORDER = [
 
 function normalizeTypeKey(raw?: string): string {
   const clean = (raw || "").trim().toLowerCase().replace(/\s+/g, "-");
+  if (clean === "delux") return "deluxe";
+  if (clean === "lexury" || clean === "luxry") return "luxury";
   if (clean === "house-boat" || clean === "houseboats") return "houseboat";
+  if (
+    clean === "shikara-boat" ||
+    clean === "shikkara" ||
+    clean === "shikkara-boat" ||
+    clean === "shikaras"
+  ) {
+    return "shikara";
+  }
   if (clean === "kayak") return "kayaking";
   if (clean === "speed-boat" || clean === "speedboats") return "speedboat";
   if (
@@ -203,7 +230,11 @@ export default async function HomePage() {
       title,
       subtitleTag: content.subtitleTag,
       description: content.description,
-      showFoodMenu: key === "premium" || key === "houseboat" || key === "deluxe",
+      showFoodMenu:
+        key === "luxury" ||
+        key === "premium" ||
+        key === "deluxe" ||
+        key === "houseboat",
       moreHref: content.moreHref,
       images,
       waMessage: `Hello Alleppey Mermaid Houseboats! I would like to enquire about ${title}.`,
