@@ -116,7 +116,7 @@ export const SEO_PAGES: SeoPage[] = [
         a: "Yes. Luxury houseboats are available for overnight stays as well as day cruises. Confirm availability for your dates on WhatsApp.",
       },
     ],
-    boatType: "houseboat",
+    boatType: "luxury",
     cta: "Enquire about a luxury houseboat",
   },
   {
