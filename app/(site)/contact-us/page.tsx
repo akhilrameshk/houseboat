@@ -8,19 +8,21 @@ import ContactForm from "@/components/ContactForm";
 import Hero from "@/components/Hero";
 import { getSettings } from "@/lib/settings";
 import { telLink, waLink } from "@/lib/whatsapp";
-import { buildMetadata } from "@/lib/seo";
+import { BASE_KEYWORDS, buildMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
   title: "Contact Alleppey Mermaid Houseboats | WhatsApp Enquiry",
   description:
-    "Contact Alleppey Mermaid Houseboats on WhatsApp or phone to enquire about houseboat packages, day cruises and backwater tours in Alappuzha, Kerala.",
+    "Contact Alleppey Mermaid Houseboats in Punnamada, Alappuzha on WhatsApp or phone for houseboat packages, shikara, kayaking, speed boat & village tours.",
   path: "/contact-us",
   keywords: [
+    ...BASE_KEYWORDS,
     "contact alleppey houseboat",
     "alleppey houseboat whatsapp",
     "alappuzha houseboat enquiry",
+    "punnamada houseboat alleppey",
   ],
 });
 
@@ -89,12 +91,19 @@ function resolveEmbedMapUrl(raw?: string): {
 
 export default async function ContactPage() {
   const settings = await getSettings();
-  await connectDB();
-  const docs = (await Boat.find({ active: true })
-    .select("name")
-    .sort({ name: 1 })
-    .lean()) as unknown as { name: string }[];
-  const boats = docs.map((b) => b.name);
+  let boats: string[] = [];
+
+  try {
+    await connectDB();
+    const docs = (await Boat.find({ active: true })
+      .select("name")
+      .sort({ name: 1 })
+      .lean()) as unknown as { name: string }[];
+    boats = docs.map((b) => b.name);
+  } catch (error) {
+    console.warn("Failed to load boats on contact page:", error);
+  }
+
   const phone = settings.callNumber || settings.whatsappNumber;
   const { embedSrc, externalHref } = resolveEmbedMapUrl(settings.googleMapsUrl);
 
@@ -104,7 +113,7 @@ export default async function ContactPage() {
       <Hero
         eyebrow="✨ ALLEPPEY MERMAID HOUSEBOATS"
         title="Get in Touch & Enquire"
-        subtitle="Connect with us directly on WhatsApp or submit your requirements for instant rates and custom itinerary assistance."
+        subtitle="Connect with us directly on WhatsApp or submit your requirements for houseboat packages, shikara, kayaking, speed boat and village tours in Alleppey."
       />
 
       <Container maxWidth="lg" sx={{ pt: { xs: 4, md: 6 } }}>

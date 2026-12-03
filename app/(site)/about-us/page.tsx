@@ -7,7 +7,7 @@ import RestaurantIcon from "@mui/icons-material/Restaurant";
 import SupportAgentIcon from "@mui/icons-material/SupportAgent";
 import Hero from "@/components/Hero";
 import { getSettings } from "@/lib/settings";
-import { buildMetadata } from "@/lib/seo";
+import { BASE_KEYWORDS, buildMetadata } from "@/lib/seo";
 import { waLink } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -15,9 +15,10 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildMetadata({
   title: "About Alleppey Mermaid Houseboats | Houseboat Tours Alappuzha",
   description:
-    "About Alleppey Mermaid Houseboats: houseboat cruises, kayaking and shikara rides on the Alleppey backwaters in Kerala. Discover, relax, reconnect.",
+    "About Alleppey Mermaid Houseboats: luxury, premium, deluxe & normal houseboats (1 to 14 rooms), shikara, kayaking, speed boat & village tours in Alleppey.",
   path: "/about-us",
   keywords: [
+    ...BASE_KEYWORDS,
     "alleppey houseboat company",
     "about alleppey mermaid houseboats",
     "alappuzha houseboat operator",
@@ -27,8 +28,8 @@ export const metadata: Metadata = buildMetadata({
 const HIGHLIGHTS = [
   {
     icon: DirectionsBoatIcon,
-    title: "Luxury & Comfort",
-    desc: "Handpicked premium houseboats with air-conditioned luxury bedrooms and scenic upper decks.",
+    title: "Luxury to Normal Fleet (1–14 Rooms)",
+    desc: "Luxury, premium, deluxe and normal houseboats along with shikara rides, kayaking, speed boat and village tours in Alleppey.",
   },
   {
     icon: RestaurantIcon,
@@ -38,12 +39,12 @@ const HIGHLIGHTS = [
   {
     icon: VerifiedIcon,
     title: "Safety & Reliability",
-    desc: "Fully certified vessels with safety equipment and experienced local captains navigating backwater routes.",
+    desc: "Well-maintained vessels with safety equipment and experienced local captains navigating backwater routes.",
   },
   {
     icon: SupportAgentIcon,
     title: "Tailored Experience",
-    desc: "Honeymoon specials, family holidays, and private day cruises designed around your schedule.",
+    desc: "Honeymoon specials, family holidays, group trips, day cruises and overnight stays designed around your schedule.",
   },
 ];
 
@@ -51,25 +52,25 @@ const STEPS: [string, string, string][] = [
   [
     "01",
     "Explore Our Fleet",
-    "Browse our range of deluxe & luxury houseboats, shikaras, and kayaks with verified photos and routes.",
+    "Browse our range of luxury, premium, deluxe and normal houseboats (1 to 14 rooms), shikaras, kayaks, speed boats and village tours.",
   ],
   [
     "02",
     "Instant WhatsApp Booking",
-    "Message us your travel dates, group size, and meal preferences. We reply instantly with live availability.",
+    "Message us your travel dates, room/group size, and meal preferences. We reply on WhatsApp with availability and options.",
   ],
   [
     "03",
     "Sail Through Paradise",
-    "Board at Punnamada Jetty, sip fresh coconut water, and glide through Kerala's tranquil backwaters.",
+    "Board at Alleppey / Punnamada, enjoy the backwaters, and glide through Kerala's tranquil canals and waterways.",
   ],
 ];
 
 export default async function AboutPage() {
   const settings = await getSettings();
   const wa = waLink(
-    settings?.whatsappNumber || "919000000000",
-    "Hello, I would like to learn more about your houseboats."
+    settings?.whatsappNumber || "919846507716",
+    "Hello, I would like to learn more about Alleppey Mermaid Houseboats."
   );
 
   return (
@@ -78,7 +79,7 @@ export default async function AboutPage() {
       <Hero
         eyebrow="✨ ALLEPPEY MERMAID HOUSEBOATS"
         title="Discover. Relax. Reconnect."
-        subtitle="Your trusted gateway to pristine backwaters, authentic Keralan hospitality, and unforgettable houseboat cruises in Alleppey."
+        subtitle="Your gateway to Alleppey backwaters—offering luxury, premium, deluxe & normal houseboats (1 to 14 rooms), shikara, kayaking, speed boat & village tours."
       />
 
       <Container maxWidth="lg" sx={{ pt: { xs: 4, md: 6 } }}>
@@ -117,19 +118,19 @@ export default async function AboutPage() {
                 lineHeight: 1.2,
               }}
             >
-              Crafting Memorable Journeys on Alleppey's Emerald Waters
+              Crafting Memorable Journeys on Alleppey&apos;s Emerald Waters
             </Typography>
             <Typography
               color="text.secondary"
               sx={{ lineHeight: 1.8, fontSize: 16, mb: 2 }}
             >
-              Welcome to <strong>{settings?.siteName || "Alleppey Mermaid Houseboats"}</strong>, where backwater dreams come alive. Nestled in the heart of Alappuzha—the Venice of the East—we specialize in handcrafted houseboat cruises, shikara rides, and kayak tours across serene canals and Lake Vembanad.
+              Welcome to <strong>{settings?.siteName || "Alleppey Mermaid Houseboats"}</strong>, where backwater trips come alive. In Alappuzha—the Venice of the East—we offer luxury, premium, deluxe and normal houseboats from 1 to 14 rooms, along with shikara rides, kayaking, speed boat rides and village tours across serene canals and Vembanad Lake.
             </Typography>
             <Typography
               color="text.secondary"
               sx={{ lineHeight: 1.8, fontSize: 16, mb: 3 }}
             >
-              Whether you are seeking a romantic honeymoon stay under starlit skies, a family getaway with traditional Kerala dining, or a peaceful day trip through palm-fringed channels, our dedicated crew ensures absolute comfort, safety, and authentic local charm.
+              Whether you are planning a romantic honeymoon stay, a family holiday with traditional Kerala dining, a group trip up to 14 rooms, or a peaceful day cruise, our crew helps arrange a smooth backwater experience.
             </Typography>
             <Button
               component="a"
@@ -181,18 +182,18 @@ export default async function AboutPage() {
             <Stack spacing={2.5}>
               <Box>
                 <Typography variant="h4" fontWeight={800} fontSize={28} color="#fff">
-                  100% Verified
+                  1 to 14 Rooms
                 </Typography>
                 <Typography variant="body2" sx={{ color: "#CFE3EA" }}>
-                  Inspected boats with air conditioning & clean amenities.
+                  Luxury, premium, deluxe &amp; normal options for couples, families &amp; groups.
                 </Typography>
               </Box>
               <Box>
                 <Typography variant="h4" fontWeight={800} fontSize={28} color="#fff">
-                  Custom Routes
+                  All Backwater Rides
                 </Typography>
                 <Typography variant="body2" sx={{ color: "#CFE3EA" }}>
-                  Covering Kuttanad paddy fields, Kainakary & Vembanad Lake.
+                  Houseboats, shikara, kayaking, speed boat &amp; Kuttanad village tours.
                 </Typography>
               </Box>
               <Box>
@@ -200,7 +201,7 @@ export default async function AboutPage() {
                   Local Chefs
                 </Typography>
                 <Typography variant="body2" sx={{ color: "#CFE3EA" }}>
-                  Enjoy home-style Kerala seafood and vegetarian feasts.
+                  Enjoy home-style Kerala seafood and vegetarian meals.
                 </Typography>
               </Box>
             </Stack>
@@ -232,7 +233,7 @@ export default async function AboutPage() {
               fontSize: 15,
             }}
           >
-            Every detail is arranged so you can sit back and embrace the tranquil beauty of Kerala.
+            Every detail is arranged so you can sit back and enjoy the backwaters of Alleppey.
           </Typography>
 
           <Box
@@ -321,7 +322,7 @@ export default async function AboutPage() {
               fontSize: 15,
             }}
           >
-            Booking your backwater getaway in 3 seamless steps.
+            Booking your backwater getaway in 3 simple steps.
           </Typography>
 
           <Box

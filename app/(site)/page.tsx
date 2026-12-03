@@ -25,7 +25,7 @@ import { getSettings } from "@/lib/settings";
 import { waLink } from "@/lib/whatsapp";
 import { cdn } from "@/lib/cdn";
 import { plain } from "@/lib/serialize";
-import { buildMetadata } from "@/lib/seo";
+import { BASE_KEYWORDS, buildMetadata } from "@/lib/seo";
 import { HOME_FAQS } from "@/lib/faq";
 import { itemListLd } from "@/lib/jsonld";
 import type { BoatDTO, BoatTypeDTO } from "@/types";
@@ -39,26 +39,27 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata({
     title: "Alleppey Mermaid Houseboats | Luxury Houseboat Tours Kerala",
     description:
-      "Alleppey Mermaid Houseboats: houseboat day cruises, overnight stays, kayaking, shikara rides and village tours on the Alappuzha backwaters. AC & non-AC. Enquire on WhatsApp.",
+      "Luxury houseboat tours in Alleppey along with premium, deluxe & normal houseboats (1 to 14 rooms), shikara, kayaking, speed boat & village tours.",
     path: "/",
     image: s.heroImage ? cdn(s.heroImage, 1200) : HERO_IMAGE_FILE,
     keywords: [
+      ...BASE_KEYWORDS,
       "alleppey houseboat booking",
       "luxury houseboat tours alleppey",
       "shikara boat ride alleppey",
-      "kerala backwaters houseboat",
-      "alappuzha houseboat packages",
+      "speed boat alleppey",
+      "village tour alleppey",
     ],
   });
 }
 
 const FEATURES: [SvgIconComponent, string][] = [
-  [DirectionsBoatIcon, "Premium Houseboats"],
+  [DirectionsBoatIcon, "Luxury, Premium & Deluxe Boats"],
   [RestaurantIcon, "Delicious Kerala Cuisine"],
   [AcUnitIcon, "AC & Non-AC Options"],
   [VerifiedUserIcon, "Safe & Reliable Service"],
   [TuneIcon, "Custom Packages Available"],
-  [HotelIcon, "1 to 10 rooms available"],
+  [HotelIcon, "1 to 14 rooms available"],
 ];
 
 const SAMPLE_IMAGES: Record<string, string[]> = {
@@ -81,51 +82,51 @@ const CATEGORY_CONTENT: Record<
   }
 > = {
   luxury: {
-    subtitleTag: "Ultra-Luxury Backwater Suites",
+    subtitleTag: "Luxury Backwater Suites",
     description:
-      "Experience unmatched elegance aboard our ultra-luxury houseboats featuring expansive glass-walled lounges, private sun decks, bespoke interiors, and attentive onboard hospitality.",
+      "Experience comfort and elegance aboard our luxury houseboats featuring spacious lounges, decks, and attentive onboard hospitality in Alleppey.",
     moreHref: "/boats?type=luxury",
   },
   premium: {
     subtitleTag: "Signature Premium Collection",
     description:
-      "Indulge in our flagship premium houseboats crafted with panoramic lounges, private upper decks, plush AC suites, and dedicated personal crew for an unforgettable backwater retreat.",
+      "Indulge in our premium houseboats crafted with panoramic lounges, upper decks, AC comfort, and dedicated crew for a memorable Alappuzha backwater stay.",
     moreHref: "/boats?type=premium",
   },
   deluxe: {
     subtitleTag: "Comfort & Scenic Value",
     description:
-      "Enjoy a relaxing backwater cruise aboard well-appointed deluxe houseboats with cozy air-conditioned bedrooms, open sit-out decks, and freshly prepared traditional Kerala meals.",
+      "Enjoy a relaxing backwater cruise aboard well-appointed deluxe houseboats with cozy rooms, open decks, and freshly prepared traditional Kerala meals.",
     moreHref: "/boats?type=deluxe",
   },
   houseboat: {
-    subtitleTag: "Classic Backwater Cruises",
+    subtitleTag: "Classic & Normal Backwater Cruises",
     description:
-      "Drift serenely along palm-fringed canals and expansive Vembanad waters aboard authentic wooden Kerala houseboats—tailored for couples, families, and private group getaways.",
+      "Drift serenely along palm-fringed canals and Vembanad waters aboard houseboats in 1 to 14 room options—suited for couples, families, and groups.",
     moreHref: "/boats?type=houseboat",
   },
   shikara: {
     subtitleTag: "Scenic Backwater & Canal Rides",
     description:
-      "Cruise peacefully through narrow canals, coconut groves, and quiet backwater stretches aboard a traditional Shikara boat—ideal for couples, families, and flexible daytime or sunset rides.",
+      "Cruise peacefully through narrow canals, coconut groves, and quiet backwater stretches aboard a Shikara boat—ideal for couples, families, and day or sunset rides.",
     moreHref: "/boats?type=shikara",
   },
   kayaking: {
     subtitleTag: "Guided Eco-Paddle Trails",
     description:
-      "Glide silently through narrow emerald canals, lotus-lined waterways, and quiet village lanes at sunrise or sunset with experienced local guides and safety gear.",
+      "Glide silently through narrow emerald canals and quiet village waterways at sunrise or sunset with guided kayaking in Alleppey.",
     moreHref: "/boats?type=kayaking",
   },
   speedboat: {
     subtitleTag: "High-Speed Lake Thrills",
     description:
-      "Experience an exhilarating ride across open Alleppey backwater stretches with smooth handling, life jackets, and seasoned captains for quick scenic adventures.",
+      "Experience an exciting speed boat ride across Alleppey backwater stretches with safety gear and experienced operators.",
     moreHref: "/boats?type=speedboat",
   },
   "village-tour": {
     subtitleTag: "Authentic Kuttanad Heritage",
     description:
-      "Immerse yourself in slow-paced countryside life—passing lush green paddy fields, coir-making hamlets, historic temples, and tranquil backwater villages.",
+      "Explore Alleppey and Kuttanad village life—passing lush paddy fields, backwater canals, and traditional countryside routes.",
     moreHref: "/boats?type=village-tour",
   },
 };
@@ -371,7 +372,7 @@ export default async function HomePage() {
             Explore Our Backwater Collection
           </Typography>
           <Typography sx={{ fontSize: 15.5, color: "#4A5855", lineHeight: 1.65 }}>
-            From private luxury houseboat suites to serene village canoe trails, choose your ideal Alleppey voyage.
+            Luxury, premium, deluxe and normal houseboats (1 to 14 rooms), shikara rides, kayaking, speed boats and village tours in Alleppey.
           </Typography>
         </Box>
 

@@ -8,7 +8,7 @@ import SpeedIcon from "@mui/icons-material/Speed";
 import Hero from "@/components/Hero";
 import { SEO_PAGES } from "@/lib/seo-pages";
 import { getSettings } from "@/lib/settings";
-import { buildMetadata } from "@/lib/seo";
+import { BASE_KEYWORDS, buildMetadata } from "@/lib/seo";
 import { waLink } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -16,52 +16,74 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildMetadata({
   title: "Backwater Cruise Services & Packages in Alleppey | Kerala",
   description:
-    "Explore luxury houseboats, day cruises, overnight stays, kayaking and shikara boat rides in Alleppey backwaters. Enquire on WhatsApp for best rates.",
+    "Luxury, premium, deluxe & normal houseboats (1 to 14 rooms), shikara, kayaking, speed boat & village tours in Alleppey. Enquire on WhatsApp.",
   path: "/services",
   keywords: [
+    ...BASE_KEYWORDS,
     "alleppey houseboat packages",
     "luxury houseboat in alleppey",
+    "premium houseboat alleppey",
+    "deluxe houseboat alleppey",
+    "normal houseboat alleppey",
     "alleppey houseboat day cruise",
     "overnight houseboat stay in alleppey",
     "alleppey honeymoon houseboat",
     "family houseboat alleppey",
     "kayaking in alleppey backwaters",
     "shikara boat ride in alleppey",
+    "speed boat alleppey",
+    "village tour alleppey",
   ],
 });
 
 const MAIN_SERVICES = [
   {
     icon: DirectionsBoatIcon,
-    name: "Houseboat Cruises & Stay",
-    badge: "Most Popular",
-    desc: "Overnight stays and premium day cruises with air-conditioned luxury bedrooms, upper lounge decks, and freshly prepared Keralan meals onboard.",
-    features: ["AC & Non-AC Luxury Options", "Authentic Keralan Meals Included", "Kuttanad Paddy Fields & Vembanad Lake Routes"],
-    link: "/houseboats?type=houseboat",
+    name: "Houseboat Cruises & Stay (Luxury, Premium, Deluxe & Normal)",
+    badge: "1 to 14 Rooms",
+    desc: "Day cruises and overnight stays across luxury, premium, deluxe and normal houseboats with AC & non-AC options and traditional Kerala meals onboard.",
+    features: [
+      "Luxury, Premium, Deluxe & Normal options",
+      "1 to 14 rooms for couples, families & groups",
+      "Kuttanad paddy fields & Vembanad Lake routes",
+    ],
+    link: "/boats?type=houseboat",
   },
   {
     icon: SailingIcon,
-    name: "Shikara Boat Rides",
-    badge: "Relaxed Village Tour",
-    desc: "Open-air wooden boats designed for shallow and narrow village canals where houseboats cannot enter. Perfect for morning and sunset views.",
-    features: ["Seating for 2 to 15 passengers", "Narrow canal & village coverage", "Flexible hourly rates"],
-    link: "/houseboats?type=shikara",
+    name: "Shikara Boat Rides & Village Tours",
+    badge: "Scenic & Village Tour",
+    desc: "Peaceful shikara boat rides and Kuttanad village tours through narrow canals, coconut groves, and countryside routes in Alleppey.",
+    features: [
+      "Village tour & canal sightseeing",
+      "Morning & sunset ride timings",
+      "Suitable for couples, families & small groups",
+    ],
+    link: "/boats?type=shikara",
   },
   {
     icon: RowingIcon,
     name: "Kayaking Expeditions",
-    badge: "Adventure & Nature",
-    desc: "Paddle through tranquil, hidden backwater streams surrounded by coconut groves and lotus blooms with certified local guides.",
-    features: ["Single & Tandem Kayaks", "Guide & Life Jackets Included", "Early Morning & Sunset Slotted Trips"],
-    link: "/houseboats?type=kayaking",
+    badge: "Guided Paddling",
+    desc: "Paddle through quiet backwater canals and scenic village waterways at sunrise or sunset with guided support.",
+    features: [
+      "Guided paddling in Alleppey backwaters",
+      "Life jackets & safety instructions included",
+      "Sunrise & sunset slots available",
+    ],
+    link: "/boats?type=kayaking",
   },
   {
     icon: SpeedIcon,
     name: "Speedboat Rides",
-    badge: "Express Lake Tour",
-    desc: "Fast, exciting rides across Vembanad Lake. Ideal for travellers looking for a quick and fun backwater excursion.",
-    features: ["Quick transfers & lake circuits", "Safety equipment provided", "Custom duration options"],
-    link: "/houseboats?type=speedboat",
+    badge: "Express Lake Ride",
+    desc: "Energetic speedboat rides across Alleppey backwater stretches for guests looking for an exciting water excursion.",
+    features: [
+      "Backwater & lake thrill rides",
+      "Safety equipment provided",
+      "Easy booking enquiry on WhatsApp",
+    ],
+    link: "/boats?type=speedboat",
   },
 ];
 
@@ -70,14 +92,12 @@ export default async function ServicesPage() {
 
   return (
     <Box sx={{ bgcolor: "#F8F9FA", color: "#2B3A42", pb: 10 }}>
-      {/* Reusable Hero Component */}
       <Hero
         eyebrow="✨ ALLEPPEY MERMAID HOUSEBOATS"
         title="Alleppey Backwater Services & Packages"
-        subtitle="Choose from luxury houseboat stays, day cruises, guided kayaking tours, and traditional shikara rides across Alappuzha."
+        subtitle="Luxury, premium, deluxe and normal houseboats (1 to 14 rooms), shikara rides, kayaking, speed boat and village tours in Alappuzha."
       />
 
-      {/* Main Core Services Grid */}
       <Container maxWidth="lg" sx={{ pt: { xs: 4, md: 6 } }}>
         <Typography
           variant="h2"
@@ -125,7 +145,12 @@ export default async function ServicesPage() {
                 }}
               >
                 <Box>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+                  <Stack
+                    direction="row"
+                    justifyContent="space-between"
+                    alignItems="center"
+                    sx={{ mb: 2 }}
+                  >
                     <Box
                       sx={{
                         width: 52,
@@ -154,17 +179,42 @@ export default async function ServicesPage() {
                     </Typography>
                   </Stack>
 
-                  <Typography variant="h3" sx={{ fontFamily: "serif", fontSize: 24, fontWeight: 700, color: "#042842", mb: 1 }}>
+                  <Typography
+                    variant="h3"
+                    sx={{
+                      fontFamily: "serif",
+                      fontSize: 22,
+                      fontWeight: 700,
+                      color: "#042842",
+                      mb: 1,
+                    }}
+                  >
                     {s.name}
                   </Typography>
-                  <Typography color="text.secondary" sx={{ fontSize: 14.5, lineHeight: 1.7, mb: 2.5 }}>
+                  <Typography
+                    color="text.secondary"
+                    sx={{ fontSize: 14.5, lineHeight: 1.7, mb: 2.5 }}
+                  >
                     {s.desc}
                   </Typography>
 
                   <Stack spacing={1} sx={{ mb: 3 }}>
                     {s.features.map((f) => (
-                      <Typography key={f} variant="body2" sx={{ color: "#2B3A42", fontWeight: 500, display: "flex", alignItems: "center", gap: 1 }}>
-                        <span style={{ color: "#006C9C", fontWeight: "bold" }}>✓</span> {f}
+                      <Typography
+                        key={f}
+                        variant="body2"
+                        sx={{
+                          color: "#2B3A42",
+                          fontWeight: 500,
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1,
+                        }}
+                      >
+                        <span style={{ color: "#006C9C", fontWeight: "bold" }}>
+                          ✓
+                        </span>{" "}
+                        {f}
                       </Typography>
                     ))}
                   </Stack>
@@ -190,8 +240,8 @@ export default async function ServicesPage() {
                   <Button
                     component="a"
                     href={waLink(
-                      settings?.whatsappNumber || "919000000000",
-                      `Hello, I am interested in booking a ${s.name}.`
+                      settings?.whatsappNumber || "919846507716",
+                      `Hello, I am interested in booking ${s.name}.`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -215,7 +265,6 @@ export default async function ServicesPage() {
           })}
         </Box>
 
-        {/* Footer Keywords Section */}
         <Box
           sx={{
             bgcolor: "#fff",
@@ -235,7 +284,7 @@ export default async function ServicesPage() {
               mb: 1,
             }}
           >
-            All Alleppey Backwater Services & Packages
+            All Alleppey Backwater Services &amp; Packages
           </Typography>
           <Typography color="text.secondary" sx={{ mb: 3, fontSize: 14.5 }}>
             We offer specialized tours designed for couples, families, and private groups:
@@ -244,7 +293,11 @@ export default async function ServicesPage() {
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" },
+              gridTemplateColumns: {
+                xs: "1fr",
+                sm: "repeat(2, 1fr)",
+                md: "repeat(3, 1fr)",
+              },
               gap: 2,
             }}
           >
@@ -256,6 +309,7 @@ export default async function ServicesPage() {
                   border: "1px solid #EAEAEA",
                   borderRadius: 2.5,
                   p: 2.5,
+                  justifyContent: "space-between",
                   transition: "all 0.2s ease",
                   "&:hover": {
                     borderColor: "#006C9C",
@@ -263,33 +317,62 @@ export default async function ServicesPage() {
                   },
                 }}
               >
-                <Typography fontWeight={700} fontSize={15} color="#042842" sx={{ mb: 0.5 }}>
-                  {page.h1}
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ fontSize: 13, mb: 1.5 }}>
-                  Customizable options available for this package.
-                </Typography>
-                <Button
-                  component="a"
-                  href={waLink(
-                    settings?.whatsappNumber || "919000000000",
-                    `Hello, I would like details and pricing for ${page.h1}.`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  size="small"
-                  startIcon={<WhatsAppIcon sx={{ fontSize: "16px !important" }} />}
-                  sx={{
-                    color: "#00A859",
-                    justifyContent: "flex-start",
-                    textTransform: "none",
-                    fontWeight: 600,
-                    p: 0,
-                    "&:hover": { bgcolor: "transparent", textDecoration: "underline" },
-                  }}
-                >
-                  Enquire on WhatsApp
-                </Button>
+                <Box>
+                  <Typography
+                    fontWeight={700}
+                    fontSize={15}
+                    color="#042842"
+                    sx={{ mb: 0.5 }}
+                  >
+                    {page.h1}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ fontSize: 13, mb: 1.5 }}
+                  >
+                    {page.description}
+                  </Typography>
+                </Box>
+
+                <Stack direction="row" spacing={2} alignItems="center">
+                  <Button
+                    component="a"
+                    href={`/${page.slug}`}
+                    size="small"
+                    sx={{
+                      color: "#006C9C",
+                      textTransform: "none",
+                      fontWeight: 600,
+                      p: 0,
+                      minWidth: "auto",
+                      "&:hover": { bgcolor: "transparent", textDecoration: "underline" },
+                    }}
+                  >
+                    View guide →
+                  </Button>
+                  <Button
+                    component="a"
+                    href={waLink(
+                      settings?.whatsappNumber || "919846507716",
+                      `Hello, I would like details and pricing for ${page.h1}.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    size="small"
+                    startIcon={<WhatsAppIcon sx={{ fontSize: "16px !important" }} />}
+                    sx={{
+                      color: "#00A859",
+                      textTransform: "none",
+                      fontWeight: 600,
+                      p: 0,
+                      minWidth: "auto",
+                      "&:hover": { bgcolor: "transparent", textDecoration: "underline" },
+                    }}
+                  >
+                    Enquire
+                  </Button>
+                </Stack>
               </Stack>
             ))}
           </Box>
