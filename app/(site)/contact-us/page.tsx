@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Box, Button, Container, Stack, Typography } from "@mui/material";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { connectDB } from "@/lib/db";
 import Boat from "@/models/Boat";
 import ContactForm from "@/components/ContactForm";
@@ -35,6 +36,57 @@ const card = {
   },
 };
 
+const EXACT_PLACE_URL =
+  "https://www.google.com/maps/place/ALLEPPEY+MERMAID+HOUSEBOATS/@9.501035,76.3471699,17z/data=!4m10!1m2!2m1!1sALLEPPEY+MERMAID+HOUSEBOATS+Punnamada+Alappuzha!3m6!1s0x3b08859b113c1307:0x2db69df26dbd3458!8m2!3d9.5010356!4d76.3519348!15sCi9BTExFUFBFWSBNRVJNQUlEIEhPVVNFQk9BVFMgUHVubmFtYWRhIEFsYXBwdXpoYVoxIi9hbGxlcHBleSBtZXJtYWlkIGhvdXNlYm9hdHMgcHVubmFtYWRhIGFsYXBwdXpoYZIBEGJvYXRfdG91cl9hZ2VuY3ngAQA!16s%2Fg%2F11p2sgkcvr?entry=ttu&g_ep=EgoyMDI2MTEzMC4wIKXMDSoASAFQAw%3D%3D";
+
+const EXACT_EMBED_URL =
+  "https://maps.google.com/maps?q=9.5010356,76.3519348+(ALLEPPEY+MERMAID+HOUSEBOATS)&z=21&t=m&hl=en&output=embed";
+
+function resolveEmbedMapUrl(raw?: string): {
+  embedSrc: string;
+  externalHref: string;
+} {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) {
+    return { embedSrc: EXACT_EMBED_URL, externalHref: EXACT_PLACE_URL };
+  }
+
+  const iframeSrcMatch = trimmed.match(/src=["']([^"']+)["']/i);
+  const url = iframeSrcMatch ? iframeSrcMatch[1].trim() : trimmed;
+
+  const isEmbedUrl =
+    url.includes("/maps/embed") || url.includes("output=embed");
+
+  // Ensure "Open in Google Maps" always opens a real Google Maps place/share link, never an embed URL
+  const externalHref = !url.startsWith("http")
+    ? EXACT_PLACE_URL
+    : isEmbedUrl
+      ? EXACT_PLACE_URL
+      : url;
+
+  // Extract exact !3dLAT!4dLNG pin coordinates and zoom closely (z=21) onto the pin
+  const pinMatch = url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+  if (pinMatch) {
+    const [, lat, lng] = pinMatch;
+    return {
+      embedSrc: `https://maps.google.com/maps?q=${lat},${lng}+(ALLEPPEY+MERMAID+HOUSEBOATS)&z=21&t=m&hl=en&output=embed`,
+      externalHref,
+    };
+  }
+
+  if (url.includes("/maps/embed?pb=")) {
+    return {
+      embedSrc: url,
+      externalHref,
+    };
+  }
+
+  return {
+    embedSrc: EXACT_EMBED_URL,
+    externalHref,
+  };
+}
+
 export default async function ContactPage() {
   const settings = await getSettings();
   await connectDB();
@@ -44,6 +96,7 @@ export default async function ContactPage() {
     .lean()) as unknown as { name: string }[];
   const boats = docs.map((b) => b.name);
   const phone = settings.callNumber || settings.whatsappNumber;
+  const { embedSrc, externalHref } = resolveEmbedMapUrl(settings.googleMapsUrl);
 
   return (
     <Box sx={{ bgcolor: "#F8F9FA", color: "#2B3A42", pb: 10 }}>
@@ -77,7 +130,9 @@ export default async function ContactPage() {
               <Typography fontWeight={700} fontSize={18} sx={{ mb: 0.5 }}>
                 Instant WhatsApp Support
               </Typography>
-              <Typography sx={{ mb: 2, color: "rgba(255,255,255,0.9)", fontSize: 14 }}>
+              <Typography
+                sx={{ mb: 2, color: "rgba(255,255,255,0.9)", fontSize: 14 }}
+              >
                 {settings.whatsappNumber
                   ? `+${settings.whatsappNumber}`
                   : "Add the number in Admin → Settings"}
@@ -144,7 +199,11 @@ export default async function ContactPage() {
                 <Typography fontWeight={700} color="#042842" sx={{ mb: 0.5 }}>
                   Boarding Jetty Address
                 </Typography>
-                <Typography color="text.secondary" fontSize={15} sx={{ lineHeight: 1.6 }}>
+                <Typography
+                  color="text.secondary"
+                  fontSize={15}
+                  sx={{ lineHeight: 1.6 }}
+                >
                   {settings.address}
                 </Typography>
               </Box>
@@ -166,32 +225,54 @@ export default async function ContactPage() {
         </Box>
 
         {/* Embedded Google Map */}
-        {settings.googleMapsUrl && (
-          <Box sx={{ mt: 6 }}>
-            <Typography
-              variant="h5"
-              fontWeight={700}
-              color="#042842"
-              sx={{ mb: 2 }}
-            >
+        <Box sx={{ mt: 6 }}>
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            flexWrap="wrap"
+            gap={1.5}
+            sx={{ mb: 2 }}
+          >
+            <Typography variant="h5" fontWeight={700} color="#042842">
               Our Location in Alleppey
             </Typography>
-            <Box
-              component="iframe"
-              src={settings.googleMapsUrl}
-              title="Map of Alleppey Mermaid Houseboats"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
+            <Button
+              component="a"
+              href={externalHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              size="small"
+              variant="outlined"
+              endIcon={<OpenInNewIcon fontSize="small" />}
               sx={{
-                width: "100%",
-                height: 360,
-                border: 0,
-                borderRadius: 3,
-                boxShadow: "0 4px 16px rgba(0,0,0,0.05)",
+                textTransform: "none",
+                fontWeight: 600,
+                borderRadius: 2,
+                color: "#006C9C",
+                borderColor: "#006C9C",
               }}
-            />
-          </Box>
-        )}
+            >
+              Open in Google Maps
+            </Button>
+          </Stack>
+          <Box
+            component="iframe"
+            src={embedSrc}
+            title="Map of Alleppey Mermaid Houseboats"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+            sx={{
+              width: "100%",
+              height: 360,
+              border: 0,
+              borderRadius: 3,
+              bgcolor: "#EAEAEA",
+              boxShadow: "0 4px 16px rgba(0,0,0,0.05)",
+            }}
+          />
+        </Box>
       </Container>
     </Box>
   );
