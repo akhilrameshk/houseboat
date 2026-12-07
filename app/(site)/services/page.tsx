@@ -1,38 +1,49 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Box, Button, Container, Stack, Typography } from "@mui/material";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import DirectionsBoatIcon from "@mui/icons-material/DirectionsBoat";
 import RowingIcon from "@mui/icons-material/Rowing";
 import SailingIcon from "@mui/icons-material/Sailing";
 import SpeedIcon from "@mui/icons-material/Speed";
+
 import Hero from "@/components/Hero";
+import JsonLd from "@/components/JsonLd";
 import { SEO_PAGES } from "@/lib/seo-pages";
 import { getSettings } from "@/lib/settings";
 import { BASE_KEYWORDS, buildMetadata } from "@/lib/seo";
 import { waLink } from "@/lib/whatsapp";
+import type { SettingsDTO } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Backwater Cruise Services & Packages in Alleppey | Kerala",
+  title:
+    "Backwater Cruise Services & Packages in Alleppey (Alappuzha) | Kerala",
   description:
-    "Luxury, premium, deluxe & normal houseboats (1 to 14 rooms), shikara, kayaking, speed boat & village tours in Alleppey. Enquire on WhatsApp.",
+    "Best luxury, premium, deluxe & normal houseboats (1 to 14 rooms), shikara boat rides, kayaking, speed boat & Kuttanad village tours in Alleppey. Enquire on WhatsApp.",
   path: "/services",
   keywords: [
     ...BASE_KEYWORDS,
     "alleppey houseboat packages",
+    "best houseboat in alleppey",
     "luxury houseboat in alleppey",
     "premium houseboat alleppey",
     "deluxe houseboat alleppey",
+    "budget houseboat alleppey",
     "normal houseboat alleppey",
     "alleppey houseboat day cruise",
     "overnight houseboat stay in alleppey",
     "alleppey honeymoon houseboat",
     "family houseboat alleppey",
+    "1 to 14 bedroom houseboat alleppey",
+    "ac houseboat alleppey",
     "kayaking in alleppey backwaters",
     "shikara boat ride in alleppey",
     "speed boat alleppey",
     "village tour alleppey",
+    "kuttanad backwater cruise",
+    "vembanad lake houseboat alleppey",
   ],
 });
 
@@ -41,13 +52,13 @@ const MAIN_SERVICES = [
     icon: DirectionsBoatIcon,
     name: "Houseboat Cruises & Stay (Luxury, Premium, Deluxe & Normal)",
     badge: "1 to 14 Rooms",
-    desc: "Day cruises and overnight stays across luxury, premium, deluxe and normal houseboats with AC & non-AC options and traditional Kerala meals onboard.",
+    desc: "Day cruises and overnight stays across luxury, premium, deluxe, budget and normal houseboats with AC & non-AC options and traditional Kerala meals onboard.",
     features: [
       "Luxury, Premium, Deluxe & Normal options",
-      "1 to 14 rooms for couples, families & groups",
+      "1 to 14 rooms for couples, families & large groups",
       "Kuttanad paddy fields & Vembanad Lake routes",
     ],
-    link: "/boats?type=houseboat",
+    link: "/houseboats?type=houseboat",
   },
   {
     icon: SailingIcon,
@@ -59,7 +70,7 @@ const MAIN_SERVICES = [
       "Morning & sunset ride timings",
       "Suitable for couples, families & small groups",
     ],
-    link: "/boats?type=shikara",
+    link: "/houseboats?type=shikara",
   },
   {
     icon: RowingIcon,
@@ -71,7 +82,7 @@ const MAIN_SERVICES = [
       "Life jackets & safety instructions included",
       "Sunrise & sunset slots available",
     ],
-    link: "/boats?type=kayaking",
+    link: "/houseboats?type=kayaking",
   },
   {
     icon: SpeedIcon,
@@ -83,15 +94,52 @@ const MAIN_SERVICES = [
       "Safety equipment provided",
       "Easy booking enquiry on WhatsApp",
     ],
-    link: "/boats?type=speedboat",
+    link: "/houseboats?type=speedboat",
   },
 ];
 
 export default async function ServicesPage() {
-  const settings = await getSettings();
+  let settings: Partial<SettingsDTO> = {};
+  try {
+    settings = (await getSettings()) || {};
+  } catch (err) {
+    console.warn("Services page settings warning:", err);
+  }
+
+  const whatsapp = settings.whatsappNumber || "919846507716";
+
+  const servicesSchema = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    serviceType: "Alleppey Houseboat & Backwater Cruise Packages",
+    provider: {
+      "@type": "TouristAttraction",
+      name: "Alleppey Mermaid Houseboats",
+      url: "https://alleppeymermaidhouseboats.com",
+    },
+    areaServed: {
+      "@type": "Place",
+      name: "Alleppey (Alappuzha), Kerala, India",
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Alleppey Backwater Experiences",
+      itemListElement: MAIN_SERVICES.map((srv, idx) => ({
+        "@type": "Offer",
+        position: idx + 1,
+        itemOffered: {
+          "@type": "Service",
+          name: srv.name,
+          description: srv.desc,
+        },
+      })),
+    },
+  };
 
   return (
     <Box sx={{ bgcolor: "#F8F9FA", color: "#2B3A42", pb: 10 }}>
+      <JsonLd data={servicesSchema} />
+
       <Hero
         eyebrow="✨ ALLEPPEY MERMAID HOUSEBOATS"
         title="Alleppey Backwater Services & Packages"
@@ -100,6 +148,7 @@ export default async function ServicesPage() {
 
       <Container maxWidth="lg" sx={{ pt: { xs: 4, md: 6 } }}>
         <Typography
+          component="h2"
           variant="h2"
           sx={{
             fontFamily: "serif",
@@ -180,6 +229,7 @@ export default async function ServicesPage() {
                   </Stack>
 
                   <Typography
+                    component="h3"
                     variant="h3"
                     sx={{
                       fontFamily: "serif",
@@ -221,26 +271,28 @@ export default async function ServicesPage() {
                 </Box>
 
                 <Stack direction="row" spacing={2} sx={{ mt: 2 }}>
-                  <Button
-                    component="a"
+                  <Link
                     href={s.link}
-                    variant="outlined"
-                    sx={{
-                      borderColor: "#006C9C",
-                      color: "#006C9C",
-                      textTransform: "none",
-                      borderRadius: 2,
-                      fontWeight: 600,
+                    style={{
                       flex: 1,
-                      "&:hover": { bgcolor: "#EEF6FA", borderColor: "#006C9C" },
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      border: "1px solid #006C9C",
+                      color: "#006C9C",
+                      borderRadius: 8,
+                      fontWeight: 600,
+                      fontSize: 14,
+                      padding: "8px 14px",
+                      textDecoration: "none",
                     }}
                   >
                     View Boats →
-                  </Button>
+                  </Link>
                   <Button
                     component="a"
                     href={waLink(
-                      settings?.whatsappNumber || "919846507716",
+                      whatsapp,
                       `Hello, I am interested in booking ${s.name}.`
                     )}
                     target="_blank"
@@ -275,6 +327,7 @@ export default async function ServicesPage() {
           }}
         >
           <Typography
+            component="h2"
             variant="h2"
             sx={{
               fontFamily: "serif",
@@ -336,25 +389,21 @@ export default async function ServicesPage() {
                 </Box>
 
                 <Stack direction="row" spacing={2} alignItems="center">
-                  <Button
-                    component="a"
+                  <Link
                     href={`/${page.slug}`}
-                    size="small"
-                    sx={{
+                    style={{
                       color: "#006C9C",
-                      textTransform: "none",
                       fontWeight: 600,
-                      p: 0,
-                      minWidth: "auto",
-                      "&:hover": { bgcolor: "transparent", textDecoration: "underline" },
+                      fontSize: 13,
+                      textDecoration: "none",
                     }}
                   >
                     View guide →
-                  </Button>
+                  </Link>
                   <Button
                     component="a"
                     href={waLink(
-                      settings?.whatsappNumber || "919846507716",
+                      whatsapp,
                       `Hello, I would like details and pricing for ${page.h1}.`
                     )}
                     target="_blank"

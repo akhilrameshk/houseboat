@@ -25,7 +25,7 @@ import { waLink } from "@/lib/whatsapp";
 import { plain } from "@/lib/serialize";
 import { buildMetadata } from "@/lib/seo";
 import { SEO_PAGES, SEO_PAGE_MAP } from "@/lib/seo-pages";
-import type { BoatDTO, BoatTypeDTO } from "@/types";
+import type { BoatDTO, BoatTypeDTO, SettingsDTO } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +35,7 @@ function escapeRegex(input: string): string {
   return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-export function generateStaticParams(): { landing: string }[] {
+export async function generateStaticParams(): Promise<{ landing: string }[]> {
   return SEO_PAGES.map((p) => ({ landing: p.slug }));
 }
 
@@ -64,7 +64,13 @@ export default async function LandingPage({ params }: { params: Params }) {
     notFound();
   }
 
-  const settings = await getSettings();
+  let settings: Partial<SettingsDTO> = {};
+  try {
+    settings = (await getSettings()) || {};
+  } catch (err) {
+    console.warn("Landing page settings warning:", err);
+  }
+
   let boats: BoatDTO[] = [];
   let typeName: Record<string, string> = {};
 
@@ -238,7 +244,7 @@ export default async function LandingPage({ params }: { params: Params }) {
             >
               {boats.map((b) => (
                 <BoatCard
-                  key={b._id}
+                  key={String(b._id)}
                   boat={b}
                   typeName={typeName[b.type]}
                   whatsapp={whatsapp}
@@ -264,14 +270,13 @@ export default async function LandingPage({ params }: { params: Params }) {
             sx={{ "& > *": { mb: 1.2 } }}
           >
             {others.map((o) => (
-              <Chip
+              <Link
                 key={o.slug}
-                label={o.h1}
-                component={Link}
                 href={`/${o.slug}`}
-                clickable
-                variant="outlined"
-              />
+                style={{ textDecoration: "none", display: "inline-block" }}
+              >
+                <Chip label={o.h1} clickable variant="outlined" />
+              </Link>
             ))}
           </Stack>
         </Box>
