@@ -12,46 +12,52 @@ interface BoatStub {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const fallbackDate = new Date("2026-12-03T00:00:00.000Z");
+  const now = new Date();
 
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: absoluteUrl("/"),
-      lastModified: fallbackDate,
-      changeFrequency: "weekly",
+      lastModified: now,
+      changeFrequency: "daily",
       priority: 1,
     },
     {
       url: absoluteUrl("/houseboats"),
-      lastModified: fallbackDate,
-      changeFrequency: "weekly",
+      lastModified: now,
+      changeFrequency: "daily",
       priority: 0.9,
+    },
+    {
+      url: absoluteUrl("/services"),
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
     },
     ...SEO_PAGES.map((p) => {
       const cleanSlug = p.slug.replace(/^\/+/, "");
       return {
         url: absoluteUrl(`/${cleanSlug}`),
-        lastModified: fallbackDate,
-        changeFrequency: "monthly" as const,
+        lastModified: now,
+        changeFrequency: "weekly" as const,
         priority: 0.8,
       };
     }),
     {
       url: absoluteUrl("/gallery"),
-      lastModified: fallbackDate,
+      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.6,
     },
     {
       url: absoluteUrl("/about-us"),
-      lastModified: fallbackDate,
-      changeFrequency: "yearly",
+      lastModified: now,
+      changeFrequency: "monthly",
       priority: 0.5,
     },
     {
       url: absoluteUrl("/contact-us"),
-      lastModified: fallbackDate,
-      changeFrequency: "yearly",
+      lastModified: now,
+      changeFrequency: "monthly",
       priority: 0.6,
     },
   ];
@@ -66,8 +72,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((b) => Boolean(b.slug))
       .map((b) => ({
         url: absoluteUrl(`/houseboats/${b.slug.replace(/^\/+/, "")}`),
-        lastModified: b.updatedAt ? new Date(b.updatedAt) : fallbackDate,
-        changeFrequency: "monthly" as const,
+        lastModified: b.updatedAt ? new Date(b.updatedAt) : now,
+        changeFrequency: "weekly" as const,
         priority: 0.7,
       }));
 

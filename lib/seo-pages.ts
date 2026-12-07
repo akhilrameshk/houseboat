@@ -21,6 +21,59 @@ export interface SeoPage {
 
 export const SEO_PAGES: SeoPage[] = [
   {
+    slug: "best-houseboat-in-alleppey",
+    title: "Best Houseboat in Alleppey | Top Alappuzha Boats",
+    description:
+      "Book the best houseboat in Alleppey (Alappuzha): luxury, premium, deluxe & normal boats (1 to 14 rooms), shikara, kayaking & speed boat.",
+    h1: "Best Houseboats in Alleppey (Alappuzha)",
+    keywords: [
+      "best houseboat in alleppey",
+      "best houseboats in alleppey",
+      "best houseboat in alappuzha",
+      "best houseboats in alappuzha",
+      "best boat house in alleppey",
+      "best backwater houseboat in alleppey",
+      "best luxury houseboat in alleppey",
+      "best premium houseboat in alleppey",
+      "best deluxe houseboat in alleppey",
+      "best budget houseboat alleppey",
+      "top houseboats in alleppey",
+      "ബെസ്റ്റ് ഹൗസ് ബോട്ട് ആലപ്പുഴ",
+      "ബെസ്റ്റ് ഹൗസ് ബോട്ട്സ് ഇൻ ആലപ്പുഴ",
+      "ആലപ്പുഴ ബാക്ക് വാട്ടർ ഹൗസ് ബോട്ട്",
+    ],
+    intro:
+      "Looking for the best houseboat in Alleppey? Alleppey Mermaid Houseboats in Punnamada, Alappuzha offers luxury, premium, deluxe, and normal houseboats from 1 room up to 14 rooms, along with Kerala meals, shikara rides, kayaking, speed boats, and Kuttanad village tours.",
+    sections: [
+      {
+        h: "How to pick the best houseboat in Alappuzha",
+        p: "Choose based on group size, comfort tier, and trip duration. Couples and honeymooners often pick 1-bedroom luxury or premium AC houseboats, while families and large groups book 2 to 14 room houseboats for day cruises or overnight stays.",
+      },
+      {
+        h: "Houseboats, Shikara, Kayaking, Speed Boat & Village Tours",
+        p: "In addition to houseboats, we arrange peaceful shikara boat rides, guided canal kayaking, speed boat rides, and Kuttanad village tours across Alleppey and Vembanad Lake.",
+      },
+    ],
+    points: [
+      "Luxury, premium, deluxe & normal houseboats (1 to 14 rooms)",
+      "Day cruise (4–6 hours) & 1 night / 2 days overnight stays",
+      "Shikara boat ride, kayaking, speed boat & village tour options",
+      "Quick enquiry & booking confirmation via WhatsApp",
+    ],
+    faqs: [
+      {
+        q: "How do I choose the best houseboat in Alleppey?",
+        a: "Share your travel dates, number of guests, and preferred comfort (luxury, premium, deluxe, or normal) on WhatsApp and we will recommend the best available boat.",
+      },
+      {
+        q: "Do you offer 1 to 14 room houseboats and water activities?",
+        a: "Yes. We offer 1 to 14 room houseboats along with shikara rides, kayaking, speed boat rides, and village tours in Alappuzha.",
+      },
+    ],
+    boatType: "houseboat",
+    cta: "Enquire for the best houseboat in Alleppey",
+  },
+  {
     slug: "alleppey-houseboat-packages",
     title: "Alleppey Houseboat Packages | Alappuzha Booking",
     description:

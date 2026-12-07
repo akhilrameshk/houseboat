@@ -37,16 +37,21 @@ const HERO_IMAGE_FILE = "/hero.webp";
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   return buildMetadata({
-    title: "Alleppey Mermaid Houseboats | Luxury Houseboat Tours Kerala",
+    title: "Best Houseboats in Alleppey | Alleppey Mermaid Houseboats",
     description:
-      "Luxury houseboat tours in Alleppey along with premium, deluxe & normal houseboats (1 to 14 rooms), shikara, kayaking, speed boat & village tours.",
+      "Book the best houseboats in Alleppey (Alappuzha): luxury, premium, deluxe & normal houseboats (1 to 14 rooms), shikara, kayaking, speed boat & village tours.",
     path: "/",
     image: s.heroImage ? cdn(s.heroImage, 1200) : HERO_IMAGE_FILE,
     keywords: [
       ...BASE_KEYWORDS,
+      "best houseboat in alleppey",
+      "best houseboats in alleppey",
+      "best houseboat in alappuzha",
+      "alappuzha backwater houseboat",
       "alleppey houseboat booking",
       "luxury houseboat tours alleppey",
       "shikara boat ride alleppey",
+      "kayaking in alleppey",
       "speed boat alleppey",
       "village tour alleppey",
     ],
@@ -281,8 +286,8 @@ export default async function HomePage() {
         <Hero
           size="large"
           eyebrow="✨ ALLEPPEY MERMAID HOUSEBOATS"
-          title="Luxury Houseboat Tours in Alleppey"
-          subtitle="Sail through serene backwaters, lush green paddy fields and traditional villages. Experience the real Kerala sunset."
+          title="Best Houseboats & Backwater Tours in Alleppey"
+          subtitle="Luxury, premium, deluxe and normal houseboats (1 to 14 rooms), shikara rides, kayaking, speed boats and Kuttanad village tours in Alappuzha."
         >
           <HeroActions waLink={defaultWa} />
         </Hero>
@@ -332,7 +337,7 @@ export default async function HomePage() {
         <Box
           sx={{
             textAlign: "center",
-            maxWidth: 660,
+            maxWidth: 700,
             mx: "auto",
             mb: { xs: 4, md: 5.5 },
           }}
@@ -369,10 +374,10 @@ export default async function HomePage() {
               mb: 1.25,
             }}
           >
-            Explore Our Backwater Collection
+            Explore Our Alleppey Backwater Collection
           </Typography>
           <Typography sx={{ fontSize: 15.5, color: "#4A5855", lineHeight: 1.65 }}>
-            Luxury, premium, deluxe and normal houseboats (1 to 14 rooms), shikara rides, kayaking, speed boats and village tours in Alleppey.
+            Discover the best houseboats in Alleppey across luxury, premium, deluxe and normal categories (1 to 14 rooms), plus shikara boat rides, backwater kayaking, speed boats and village tours in Alappuzha.
           </Typography>
         </Box>
 

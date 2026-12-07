@@ -15,6 +15,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   return {
     keywords: mergeKeywords(BASE_KEYWORDS, s.extraKeywords),
+    icons: {
+      icon: "/icon.png",
+      shortcut: "/icon.png",
+      apple: "/icon.png",
+    },
     verification: s.googleVerification ? { google: s.googleVerification } : undefined,
   };
 }

@@ -9,7 +9,6 @@ import DirectionsBoatIcon from "@mui/icons-material/DirectionsBoat";
 import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
 import DesignServicesIcon from "@mui/icons-material/DesignServices";
 import Logo from "@/components/Logo";
-import { SEO_PAGES } from "@/lib/seo-pages";
 import { waLink } from "@/lib/whatsapp";
 import type { SettingsDTO } from "@/types";
 
@@ -19,6 +18,22 @@ const NAV: [string, string][] = [
   ["Services", "/services"],
   ["About Us", "/about-us"],
   ["Contact Us", "/contact-us"],
+];
+
+// 12 Split Alleppey Services & SEO Slug Links
+const SPLIT_SERVICES: [string, string][] = [
+  ["Best Houseboats in Alleppey", "/best-houseboat-in-alleppey"],
+  ["Alleppey Houseboat Packages", "/alleppey-houseboat-packages"],
+  ["Luxury Houseboats Alappuzha", "/luxury-houseboat-alleppey"],
+  ["Premium, Deluxe & Normal Boats", "/premium-deluxe-normal-houseboat-alleppey"],
+  ["1 to 14 Room Group Houseboats", "/1-to-14-room-houseboats-alleppey"],
+  ["Day Cruise Houseboat Alleppey", "/day-cruise-alleppey"],
+  ["Overnight Houseboat Stay", "/overnight-houseboat-stay-alleppey"],
+  ["Honeymoon Houseboats Alleppey", "/alleppey-honeymoon-houseboat"],
+  ["Family & AC Houseboats", "/family-houseboat-alleppey"],
+  ["Shikara Boat Ride Alleppey", "/shikara-boat-ride-alleppey"],
+  ["Kayaking in Alleppey Backwaters", "/kayaking-alleppey"],
+  ["Speed Boat & Village Tour", "/village-tour-alleppey"],
 ];
 
 const linkSx = {
@@ -68,7 +83,7 @@ export default function SiteFooter({ settings }: { settings: SettingsDTO }) {
           gridTemplateColumns: {
             xs: "1fr",
             sm: "repeat(2, 1fr)",
-            md: "1.2fr 0.8fr 1.2fr 0.8fr",
+            md: "1.15fr 0.75fr 1.5fr 0.8fr",
           },
           gap: 4,
           alignItems: "start",
@@ -135,20 +150,20 @@ export default function SiteFooter({ settings }: { settings: SettingsDTO }) {
           ))}
         </Stack>
 
-        {/* COLUMN 3: Alleppey Services */}
-        <Stack spacing={1.2} component="nav" aria-label="Alleppey houseboat services">
+        {/* COLUMN 3: Alleppey Services (12 Split SEO Links) */}
+        <Stack spacing={1.1} component="nav" aria-label="Alleppey houseboat services">
           <Typography fontWeight={700} color="#fff" sx={{ mb: 0.5, fontSize: 16 }}>
             Alleppey services
           </Typography>
-          {SEO_PAGES.map((p) => (
+          {SPLIT_SERVICES.map(([label, href]) => (
             <Typography
-              key={p.slug}
+              key={href + label}
               component={Link}
-              href="/services"
+              href={href}
               variant="body2"
               sx={linkSx}
             >
-              {p.h1}
+              {label}
             </Typography>
           ))}
         </Stack>
