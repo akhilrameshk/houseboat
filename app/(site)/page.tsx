@@ -349,15 +349,15 @@ export default async function HomePage() {
       <JsonLd data={businessSchema} />
       {boats.length > 0 && <JsonLd data={itemListLd(boats)} />}
 
-      {/* Hero Frame */}
+      {/* Compact Hero Frame */}
       <Box
         sx={{
           position: "relative",
           width: "100%",
           overflow: "hidden",
-          pt: { xs: 9, md: 10 },
+          pt: { xs: 7.5, md: 8.5 },
           borderBottom: `3px solid ${BRASS_GOLD}`,
-          boxShadow: `0 10px 28px rgba(59, 36, 20, 0.14)`,
+          boxShadow: `0 8px 24px rgba(59, 36, 20, 0.14)`,
           backgroundImage: `url("${heroImageSrc}")`,
           backgroundSize: "cover",
           backgroundPosition: { xs: "72% center", sm: "65% center", md: "center" },
@@ -365,11 +365,12 @@ export default async function HomePage() {
           "& > *": {
             backgroundImage: "none !important",
             backgroundColor: "transparent !important",
+            minHeight: { xs: "auto !important", md: "auto !important" },
           },
         }}
       >
         <Hero
-          size="large"
+          size="medium"
           eyebrow="⚓ ALLEPPEY MERMAID HOUSEBOATS • ALLEPPY & KUMARAKOM"
           title="Best Houseboats & Cruises in Alleppey & Kumarakom"
           subtitle="Step aboard luxury, premium, deluxe & normal houseboats (1 to 14 rooms), shikara rides, kayaking, speed boats & village tours across Alappuzha and Kumarakom."
@@ -383,11 +384,11 @@ export default async function HomePage() {
         sx={{
           bgcolor: CABIN_DECK,
           borderBottom: `1.5px solid rgba(184, 134, 59, 0.35)`,
-          py: 3,
+          py: { xs: 2.25, md: 2.75 },
         }}
       >
         <Container maxWidth="lg">
-          <Stack spacing={2.25}>
+          <Stack spacing={{ xs: 1.5, md: 2 }}>
             <Box
               sx={{
                 display: "grid",
@@ -396,7 +397,7 @@ export default async function HomePage() {
                   sm: "repeat(2, 1fr)",
                   md: "repeat(5, 1fr)",
                 },
-                gap: 2,
+                gap: { xs: 1.25, md: 2 },
                 alignItems: "center",
               }}
             >
@@ -404,13 +405,13 @@ export default async function HomePage() {
                 <Stack
                   key={label}
                   direction="row"
-                  spacing={1.2}
+                  spacing={1.1}
                   sx={{ alignItems: "center" }}
                 >
-                  <Icon sx={{ color: BRASS_GOLD, fontSize: 20, flexShrink: 0 }} />
+                  <Icon sx={{ color: BRASS_GOLD, fontSize: 19, flexShrink: 0 }} />
                   <Typography
                     variant="body2"
-                    sx={{ fontWeight: 700, color: TEAK_DARK }}
+                    sx={{ fontWeight: 700, color: TEAK_DARK, fontSize: 13.5 }}
                   >
                     {label}
                   </Typography>
@@ -426,7 +427,7 @@ export default async function HomePage() {
                   sm: "repeat(2, 1fr)",
                   md: "repeat(5, 1fr)",
                 },
-                gap: 2,
+                gap: { xs: 1.25, md: 2 },
                 alignItems: "center",
               }}
             >
@@ -434,13 +435,13 @@ export default async function HomePage() {
                 <Stack
                   key={label}
                   direction="row"
-                  spacing={1.2}
+                  spacing={1.1}
                   sx={{ alignItems: "center" }}
                 >
-                  <Icon sx={{ color: BRASS_GOLD, fontSize: 20, flexShrink: 0 }} />
+                  <Icon sx={{ color: BRASS_GOLD, fontSize: 19, flexShrink: 0 }} />
                   <Typography
                     variant="body2"
-                    sx={{ fontWeight: 700, color: TEAK_DARK }}
+                    sx={{ fontWeight: 700, color: TEAK_DARK, fontSize: 13.5 }}
                   >
                     {label}
                   </Typography>
@@ -452,7 +453,7 @@ export default async function HomePage() {
       </Box>
 
       {/* Inside the Houseboat Collection */}
-      <Container maxWidth="lg" component="section" sx={{ py: { xs: 5.5, md: 7.5 } }}>
+      <Container maxWidth="lg" component="section" sx={{ py: { xs: 4, md: 6 } }}>
         <Box
           sx={{
             background: `linear-gradient(180deg, #FFFFFF 0%, ${CABIN_DECK} 100%)`,
