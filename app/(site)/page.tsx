@@ -41,12 +41,12 @@ const HERO_IMAGE_FILE = "/hero.webp";
 const SITE_URL = "https://alleppeymermaidhouseboats.com";
 
 const TEAK_DARK = "#3B2414";
-const TEAK_MID = "#5C3A21";
-const BRASS_GOLD = "#C69749";
+const TEAK_MID = "#6E4726";
+const BRASS_GOLD = "#B8863B";
 const BRASS_LIGHT = "#F6E2B3";
 const CABIN_CREAM = "#FAF6EE";
-const CABIN_DECK = "#F2E9D8";
-const INK_DARK = "#162623";
+const CABIN_DECK = "#F3EBD9";
+const INK_DARK = "#1E2926";
 
 export async function generateMetadata(): Promise<Metadata> {
   let s: Partial<SettingsDTO> = {};
@@ -349,15 +349,15 @@ export default async function HomePage() {
       <JsonLd data={businessSchema} />
       {boats.length > 0 && <JsonLd data={itemListLd(boats)} />}
 
-      {/* Houseboat Deck / Cabin Hero Frame */}
+      {/* Hero Frame */}
       <Box
         sx={{
           position: "relative",
           width: "100%",
           overflow: "hidden",
           pt: { xs: 9, md: 10 },
-          borderBottom: `4px solid ${BRASS_GOLD}`,
-          boxShadow: `0 12px 32px rgba(59, 36, 20, 0.22)`,
+          borderBottom: `3px solid ${BRASS_GOLD}`,
+          boxShadow: `0 10px 28px rgba(59, 36, 20, 0.14)`,
           backgroundImage: `url("${heroImageSrc}")`,
           backgroundSize: "cover",
           backgroundPosition: { xs: "72% center", sm: "65% center", md: "center" },
@@ -378,17 +378,16 @@ export default async function HomePage() {
         </Hero>
       </Box>
 
-      {/* Teakwood Cabin Strip: 5 on top row, 5 on bottom row */}
+      {/* Light Cream Feature Strip: 5 on top row, 5 on bottom row */}
       <Box
         sx={{
-          background: `linear-gradient(90deg, ${TEAK_DARK} 0%, ${TEAK_MID} 50%, ${TEAK_DARK} 100%)`,
-          borderTop: `1px solid ${BRASS_GOLD}`,
-          borderBottom: `2px solid ${BRASS_GOLD}`,
-          py: 2.75,
+          bgcolor: CABIN_DECK,
+          borderBottom: `1.5px solid rgba(184, 134, 59, 0.35)`,
+          py: 3,
         }}
       >
         <Container maxWidth="lg">
-          <Stack spacing={2}>
+          <Stack spacing={2.25}>
             <Box
               sx={{
                 display: "grid",
@@ -411,7 +410,7 @@ export default async function HomePage() {
                   <Icon sx={{ color: BRASS_GOLD, fontSize: 20, flexShrink: 0 }} />
                   <Typography
                     variant="body2"
-                    sx={{ fontWeight: 700, color: BRASS_LIGHT }}
+                    sx={{ fontWeight: 700, color: TEAK_DARK }}
                   >
                     {label}
                   </Typography>
@@ -441,7 +440,7 @@ export default async function HomePage() {
                   <Icon sx={{ color: BRASS_GOLD, fontSize: 20, flexShrink: 0 }} />
                   <Typography
                     variant="body2"
-                    sx={{ fontWeight: 700, color: BRASS_LIGHT }}
+                    sx={{ fontWeight: 700, color: TEAK_DARK }}
                   >
                     {label}
                   </Typography>
@@ -457,12 +456,10 @@ export default async function HomePage() {
         <Box
           sx={{
             background: `linear-gradient(180deg, #FFFFFF 0%, ${CABIN_DECK} 100%)`,
-            border: `2px solid ${TEAK_MID}`,
-            outline: `2px solid rgba(198, 151, 73, 0.45)`,
-            outlineOffset: "-7px",
+            border: `1.5px solid rgba(184, 134, 59, 0.45)`,
             borderRadius: 5,
             p: { xs: 3, md: 5 },
-            boxShadow: `0 18px 40px rgba(59, 36, 20, 0.12)`,
+            boxShadow: `0 14px 34px rgba(59, 36, 20, 0.08)`,
           }}
         >
           <Box
@@ -523,7 +520,7 @@ export default async function HomePage() {
         <Box
           sx={{
             bgcolor: "#FFFFFF",
-            border: `1.5px solid ${BRASS_GOLD}`,
+            border: `1.5px solid rgba(184, 134, 59, 0.45)`,
             borderRadius: 4,
             p: { xs: 3.5, md: 4.5 },
             display: "flex",
@@ -531,7 +528,7 @@ export default async function HomePage() {
             gap: 2.5,
             alignItems: "center",
             justifyContent: "space-between",
-            boxShadow: `0 12px 32px rgba(59, 36, 20, 0.08)`,
+            boxShadow: `0 10px 28px rgba(59, 36, 20, 0.06)`,
           }}
         >
           <Box>
@@ -585,7 +582,7 @@ export default async function HomePage() {
         <Box
           sx={{
             bgcolor: "#FFFFFF",
-            border: `1.5px solid rgba(92, 58, 33, 0.25)`,
+            border: `1.5px solid rgba(184, 134, 59, 0.35)`,
             borderRadius: 4,
             p: { xs: 2.5, sm: 4 },
             boxShadow: `0 10px 28px rgba(59, 36, 20, 0.06)`,
@@ -598,7 +595,7 @@ export default async function HomePage() {
         </Box>
       </Container>
 
-      {/* Teak & Brass Cabin Enquiry Banner */}
+      {/* Enquiry Banner */}
       <Container maxWidth="lg" component="section" sx={{ pt: 1, pb: 9 }}>
         <Box
           sx={{
@@ -612,7 +609,7 @@ export default async function HomePage() {
             alignItems: "center",
             justifyContent: "space-between",
             color: "#FFFFFF",
-            boxShadow: `0 18px 40px rgba(59, 36, 20, 0.2)`,
+            boxShadow: `0 16px 36px rgba(59, 36, 20, 0.18)`,
           }}
         >
           <Box sx={{ maxWidth: 660 }}>
