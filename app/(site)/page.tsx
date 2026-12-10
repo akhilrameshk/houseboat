@@ -370,7 +370,7 @@ export default async function HomePage() {
         }}
       >
         <Hero
-          size="medium"
+         size="compact"
           eyebrow="⚓ ALLEPPEY MERMAID HOUSEBOATS • ALLEPPY & KUMARAKOM"
           title="Best Houseboats & Cruises in Alleppey & Kumarakom"
           subtitle="Step aboard luxury, premium, deluxe & normal houseboats (1 to 14 rooms), shikara rides, kayaking, speed boats & village tours across Alappuzha and Kumarakom."
