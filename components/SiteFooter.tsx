@@ -2,14 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Box, Button, Container, Stack, Typography } from "@mui/material";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
+import { Box, Container, Stack, Typography } from "@mui/material";
 import HomeIcon from "@mui/icons-material/Home";
 import DirectionsBoatIcon from "@mui/icons-material/DirectionsBoat";
 import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
 import DesignServicesIcon from "@mui/icons-material/DesignServices";
-import Logo from "@/components/Logo";
-import { waLink } from "@/lib/whatsapp";
 import type { SettingsDTO } from "@/types";
 
 const NAV: [string, string][] = [
@@ -20,49 +17,67 @@ const NAV: [string, string][] = [
   ["Contact Us", "/contact-us"],
 ];
 
-// 12 Split Alleppey Services & SEO Slug Links
-const SPLIT_SERVICES: [string, string][] = [
-  ["Best Houseboats in Alleppey", "/best-houseboat-in-alleppey"],
-  ["Alleppey Houseboat Packages", "/alleppey-houseboat-packages"],
-  ["Luxury Houseboats Alappuzha", "/luxury-houseboat-alleppey"],
-  ["Premium, Deluxe & Normal Boats", "/premium-deluxe-normal-houseboat-alleppey"],
-  ["1 to 14 Room Group Houseboats", "/1-to-14-room-houseboats-alleppey"],
-  ["Day Cruise Houseboat Alleppey", "/day-cruise-alleppey"],
-  ["Overnight Houseboat Stay", "/overnight-houseboat-stay-alleppey"],
-  ["Honeymoon Houseboats Alleppey", "/alleppey-honeymoon-houseboat"],
-  ["Family & AC Houseboats", "/family-houseboat-alleppey"],
-  ["Shikara Boat Ride Alleppey", "/shikara-boat-ride-alleppey"],
-  ["Kayaking in Alleppey Backwaters", "/kayaking-alleppey"],
-  ["Speed Boat & Village Tour", "/village-tour-alleppey"],
+// 15 SEO & Service Links split into 3 columns of 5 links each (5 + 5 + 5 = 15)
+const SERVICE_COLUMNS: { title: string; items: [string, string][] }[] = [
+  {
+    title: "Houseboats & Cruises",
+    items: [
+      ["Best Houseboats in Alleppey", "/best-houseboat-in-alleppey"],
+      ["Best Cruise in Alappuzha", "/best-cruise-in-alappuzha"],
+      ["Alleppey Houseboat Packages", "/alleppey-houseboat-packages"],
+      ["Luxury Houseboat Alleppey", "/luxury-houseboat-alleppey"],
+      ["Premium & Deluxe Houseboats", "/premium-deluxe-normal-houseboat-alleppey"],
+    ],
+  },
+  {
+    title: "Rooms & Stays",
+    items: [
+      ["1 to 14 Bedroom Houseboats", "/1-to-14-room-houseboats-alleppey"],
+      ["Day Cruise Houseboat Alleppey", "/day-cruise-alleppey"],
+      ["Overnight Houseboat Stay", "/overnight-houseboat-stay-alleppey"],
+      ["Honeymoon & Family Houseboats", "/alleppey-honeymoon-houseboat"],
+      ["Kumarakom Houseboat Cruise", "/best-houseboat-in-kumarakom"],
+    ],
+  },
+  {
+    title: "Activities & Tours",
+    items: [
+      ["Best Shikara Boat Alleppey", "/shikara-boat-ride-alleppey"],
+      ["Best Kayaking in Alleppey", "/kayaking-alleppey"],
+      ["Best Village Tour Alleppey", "/village-tour-alleppey"],
+      ["Speed Boat Ride Alleppey", "/speed-boat-ride-alleppey"],
+      ["Alleppey & Kumarakom Tours", "/alleppey-backwater-tour"],
+    ],
+  },
 ];
 
 const linkSx = {
   color: "#CFE3EA",
   textDecoration: "none",
   transition: "color 0.2s ease",
-  "&:hover": { color: "#fff" },
+  "&:hover": { color: "#F6E2B3" },
 };
 
 export default function SiteFooter({ settings }: { settings: SettingsDTO }) {
   const pathname = usePathname();
-  const whatsappUrl = waLink(
-    settings.whatsappNumber || "919000000000",
-    "Hello, I would like to make an enquiry."
-  );
 
-  const socials: [string, string][] = ([
-    ["Instagram", settings.instagramUrl],
-    ["Facebook", settings.facebookUrl],
-    ["YouTube", settings.youtubeUrl],
-    ["Tripadvisor", settings.tripadvisorUrl],
-  ] as [string, string][]).filter(([, url]) => url);
-
-  // Updated Mobile bottom nav items: Home, Boats, Gallery, Services
   const mobileNavItems = [
     { label: "Home", href: "/", icon: <HomeIcon fontSize="small" /> },
-    { label: "Boats", href: "/houseboats", icon: <DirectionsBoatIcon fontSize="small" /> },
-    { label: "Gallery", href: "/gallery", icon: <PhotoLibraryIcon fontSize="small" /> },
-    { label: "Services", href: "/services", icon: <DesignServicesIcon fontSize="small" /> },
+    {
+      label: "Boats",
+      href: "/houseboats",
+      icon: <DirectionsBoatIcon fontSize="small" />,
+    },
+    {
+      label: "Gallery",
+      href: "/gallery",
+      icon: <PhotoLibraryIcon fontSize="small" />,
+    },
+    {
+      label: "Services",
+      href: "/services",
+      icon: <DesignServicesIcon fontSize="small" />,
+    },
   ];
 
   return (
@@ -83,58 +98,19 @@ export default function SiteFooter({ settings }: { settings: SettingsDTO }) {
           gridTemplateColumns: {
             xs: "1fr",
             sm: "repeat(2, 1fr)",
-            md: "1.15fr 0.75fr 1.5fr 0.8fr",
+            md: "0.85fr repeat(3, 1.25fr)",
           },
           gap: 4,
           alignItems: "start",
         }}
       >
-        {/* COLUMN 1: Brand Logo, Description & Chat Button */}
-        <Box sx={{ maxWidth: 320 }}>
-          <Box
-            component={Link}
-            href="/"
-            sx={{
-              borderRadius: 3,
-              px: 2,
-              py: 1,
-              display: "inline-block",
-              mb: 2,
-              textDecoration: "none",
-            }}
-          >
-            <Logo height={84} alt={`${settings.siteName} logo`} />
-          </Box>
-          <Typography variant="body2" sx={{ lineHeight: 1.7, mb: 2.5, color: "#CFE3EA" }}>
-            {settings.footerText ||
-              "Alleppey backwater cruises on houseboats, kayaks and shikaras. Discover · Relax · Reconnect."}
-          </Typography>
-          <Button
-            component="a"
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="contained"
-            color="success"
-            size="small"
-            startIcon={<WhatsAppIcon />}
-            sx={{
-              bgcolor: "#00A859",
-              textTransform: "none",
-              fontWeight: 600,
-              px: 2.5,
-              py: 1,
-              borderRadius: 2,
-              "&:hover": { bgcolor: "#008F4C" },
-            }}
-          >
-            Chat on WhatsApp
-          </Button>
-        </Box>
-
-        {/* COLUMN 2: Explore Navigation */}
+        {/* COLUMN 1: Explore */}
         <Stack spacing={1.2} component="nav" aria-label="Explore Navigation">
-          <Typography fontWeight={700} color="#fff" sx={{ mb: 0.5, fontSize: 16 }}>
+          <Typography
+            fontWeight={700}
+            color="#fff"
+            sx={{ mb: 0.5, fontSize: 16 }}
+          >
             Explore
           </Typography>
           {NAV.map(([label, href]) => (
@@ -150,56 +126,34 @@ export default function SiteFooter({ settings }: { settings: SettingsDTO }) {
           ))}
         </Stack>
 
-        {/* COLUMN 3: Alleppey Services (12 Split SEO Links) */}
-        <Stack spacing={1.1} component="nav" aria-label="Alleppey houseboat services">
-          <Typography fontWeight={700} color="#fff" sx={{ mb: 0.5, fontSize: 16 }}>
-            Alleppey services
-          </Typography>
-          {SPLIT_SERVICES.map(([label, href]) => (
+        {/* COLUMNS 2, 3 & 4: 3 Columns x 5 Service Links = 15 Links */}
+        {SERVICE_COLUMNS.map((col) => (
+          <Stack
+            key={col.title}
+            spacing={1.1}
+            component="nav"
+            aria-label={col.title}
+          >
             <Typography
-              key={href + label}
-              component={Link}
-              href={href}
-              variant="body2"
-              sx={linkSx}
+              fontWeight={700}
+              color="#fff"
+              sx={{ mb: 0.5, fontSize: 16 }}
             >
-              {label}
+              {col.title}
             </Typography>
-          ))}
-        </Stack>
-
-        {/* COLUMN 4: Contact Details */}
-        <Stack spacing={1.2} alignItems="flex-start">
-          <Typography fontWeight={700} color="#fff" sx={{ mb: 0.5, fontSize: 16 }}>
-            Contact
-          </Typography>
-          <Typography variant="body2" sx={{ color: "#CFE3EA" }}>
-            {settings.address || "Alleppey (Alappuzha), Kerala"}
-          </Typography>
-          {settings.whatsappNumber && (
-            <Typography variant="body2" sx={{ color: "#CFE3EA" }}>
-              +{settings.whatsappNumber}
-            </Typography>
-          )}
-          {settings.email && (
-            <Typography variant="body2" sx={{ color: "#CFE3EA" }}>
-              {settings.email}
-            </Typography>
-          )}
-          {socials.map(([label, url]) => (
-            <Typography
-              key={label}
-              component="a"
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer me"
-              variant="body2"
-              sx={linkSx}
-            >
-              {label}
-            </Typography>
-          ))}
-        </Stack>
+            {col.items.map(([label, href]) => (
+              <Typography
+                key={href + label}
+                component={Link}
+                href={href}
+                variant="body2"
+                sx={linkSx}
+              >
+                {label}
+              </Typography>
+            ))}
+          </Stack>
+        ))}
       </Container>
 
       {/* Copyright Strip */}
@@ -212,7 +166,10 @@ export default function SiteFooter({ settings }: { settings: SettingsDTO }) {
           color: "#A2C4D3",
         }}
       >
-        © {new Date().getFullYear()} {settings.siteName || "Alleppey Mermaid Houseboats"}. Houseboats in Alleppey (Alappuzha), Kerala. All rights reserved.
+        © {new Date().getFullYear()}{" "}
+        {settings.siteName || "Alleppey Mermaid Houseboats"}. Houseboats &amp;
+        Cruises in Alleppey (Alappuzha) &amp; Kumarakom, Kerala. All rights
+        reserved.
       </Box>
 
       {/* ---------------------------------------------------- */}

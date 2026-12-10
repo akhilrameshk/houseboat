@@ -8,8 +8,13 @@ import AcUnitIcon from "@mui/icons-material/AcUnit";
 import VerifiedUserIcon from "@mui/icons-material/VerifiedUser";
 import TuneIcon from "@mui/icons-material/Tune";
 import HotelIcon from "@mui/icons-material/Hotel";
+import DirectionsCarIcon from "@mui/icons-material/DirectionsCar";
+import SailingIcon from "@mui/icons-material/Sailing";
+import KayakingIcon from "@mui/icons-material/Kayaking";
+import GroupsIcon from "@mui/icons-material/Groups";
 import StarIcon from "@mui/icons-material/Star";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import AnchorIcon from "@mui/icons-material/Anchor";
 
 import { connectDB } from "@/lib/db";
 import Boat from "@/models/Boat";
@@ -28,18 +33,34 @@ import { plain } from "@/lib/serialize";
 import { BASE_KEYWORDS, buildMetadata } from "@/lib/seo";
 import { HOME_FAQS } from "@/lib/faq";
 import { itemListLd } from "@/lib/jsonld";
-import type { BoatDTO, BoatTypeDTO } from "@/types";
+import type { BoatDTO, BoatTypeDTO, SettingsDTO } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 const HERO_IMAGE_FILE = "/hero.webp";
+const SITE_URL = "https://alleppeymermaidhouseboats.com";
+
+const TEAK_DARK = "#3B2414";
+const TEAK_MID = "#5C3A21";
+const BRASS_GOLD = "#C69749";
+const BRASS_LIGHT = "#F6E2B3";
+const CABIN_CREAM = "#FAF6EE";
+const CABIN_DECK = "#F2E9D8";
+const INK_DARK = "#162623";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const s = await getSettings();
+  let s: Partial<SettingsDTO> = {};
+  try {
+    s = (await getSettings()) || {};
+  } catch (err) {
+    console.warn("Home metadata settings warning:", err);
+  }
+
   return buildMetadata({
-    title: "Best Houseboats in Alleppey | Alleppey Mermaid Houseboats",
+    title:
+      "Best Houseboats & Cruises in Alleppey & Kumarakom | Alleppey Mermaid Houseboats",
     description:
-      "Book the best houseboats in Alleppey (Alappuzha): luxury, premium, deluxe & normal houseboats (1 to 14 rooms), shikara, kayaking, speed boat & village tours.",
+      "Book the best houseboats & cruises in Alleppey (Alappuzha) and Kumarakom: luxury, premium, deluxe & normal houseboats (1 to 14 rooms), shikara, kayaking, speed boat & village tours with pickup & drop service.",
     path: "/",
     image: s.heroImage ? cdn(s.heroImage, 1200) : HERO_IMAGE_FILE,
     keywords: [
@@ -47,24 +68,49 @@ export async function generateMetadata(): Promise<Metadata> {
       "best houseboat in alleppey",
       "best houseboats in alleppey",
       "best houseboat in alappuzha",
+      "best houseboat in kumarakom",
+      "best houseboats in kumarakom",
+      "best cruise in alleppey",
+      "best cruise in alappuzha",
+      "best cruise in kumarakom",
+      "alleppey mermaid",
+      "houseboats in alleppey",
+      "houseboats in kumarakom",
+      "kumarakom backwater houseboat",
       "alappuzha backwater houseboat",
-      "alleppey houseboat booking",
-      "luxury houseboat tours alleppey",
-      "shikara boat ride alleppey",
-      "kayaking in alleppey",
+      "1 bedroom houseboat alleppey",
+      "2 bedroom houseboat alleppey",
+      "3 bedroom houseboat alleppey",
+      "1 to 14 bedroom houseboat alleppey",
+      "luxury houseboat alleppey kumarakom",
+      "premium houseboat alleppey",
+      "deluxe houseboat alleppey",
+      "shikara boat ride alleppey kumarakom",
+      "best kayaking in alleppey",
+      "kayaking in kumarakom",
       "speed boat alleppey",
-      "village tour alleppey",
+      "best village tour in alleppey",
+      "village tour alleppey kumarakom",
+      "houseboat with pickup and drop service alleppey",
     ],
   });
 }
 
-const FEATURES: [SvgIconComponent, string][] = [
-  [DirectionsBoatIcon, "Luxury, Premium & Deluxe Boats"],
-  [RestaurantIcon, "Delicious Kerala Cuisine"],
+// 5 on top row, 5 on bottom row (5 + 5 = 10)
+const TOP_FEATURES: [SvgIconComponent, string][] = [
+  [DirectionsBoatIcon, "Alleppey & Kumarakom Fleet"],
+  [HotelIcon, "1 to 14 Bedrooms Available"],
+  [RestaurantIcon, "Authentic Kerala Cuisine"],
   [AcUnitIcon, "AC & Non-AC Options"],
-  [VerifiedUserIcon, "Safe & Reliable Service"],
-  [TuneIcon, "Custom Packages Available"],
-  [HotelIcon, "1 to 14 rooms available"],
+  [VerifiedUserIcon, "Safe & Trusted Service"],
+];
+
+const BOTTOM_FEATURES: [SvgIconComponent, string][] = [
+  [TuneIcon, "Custom Cruise Packages"],
+  [SailingIcon, "Day & Overnight Cruises"],
+  [KayakingIcon, "Shikara & Kayaking Rides"],
+  [GroupsIcon, "Honeymoon & Group Tours"],
+  [DirectionsCarIcon, "Pickup and Drop Service Available"],
 ];
 
 const SAMPLE_IMAGES: Record<string, string[]> = {
@@ -87,52 +133,52 @@ const CATEGORY_CONTENT: Record<
   }
 > = {
   luxury: {
-    subtitleTag: "Luxury Backwater Suites",
+    subtitleTag: "Luxury Suites • Alleppey & Kumarakom",
     description:
-      "Experience comfort and elegance aboard our luxury houseboats featuring spacious lounges, decks, and attentive onboard hospitality in Alleppey.",
-    moreHref: "/boats?type=luxury",
+      "Experience royal backwater comfort aboard our luxury houseboats operating in Alleppey (Alappuzha) and Kumarakom—spacious teakwood lounges, sun decks, and personalized hospitality.",
+    moreHref: "/houseboats?type=luxury",
   },
   premium: {
-    subtitleTag: "Signature Premium Collection",
+    subtitleTag: "Premium Collection • Alleppey & Kumarakom",
     description:
-      "Indulge in our premium houseboats crafted with panoramic lounges, upper decks, AC comfort, and dedicated crew for a memorable Alappuzha backwater stay.",
-    moreHref: "/boats?type=premium",
+      "Enjoy our signature premium houseboats in Alleppey and Kumarakom featuring upper decks, panoramic views, AC comfort, and dedicated crew across 1 to 14 room options.",
+    moreHref: "/houseboats?type=premium",
   },
   deluxe: {
-    subtitleTag: "Comfort & Scenic Value",
+    subtitleTag: "Deluxe Cruises • Alleppey & Kumarakom",
     description:
-      "Enjoy a relaxing backwater cruise aboard well-appointed deluxe houseboats with cozy rooms, open decks, and freshly prepared traditional Kerala meals.",
-    moreHref: "/boats?type=deluxe",
+      "Cruise smoothly across Vembanad Lake and backwater canals in Alleppey and Kumarakom aboard well-maintained deluxe houseboats with freshly cooked Kerala meals.",
+    moreHref: "/houseboats?type=deluxe",
   },
   houseboat: {
-    subtitleTag: "Classic & Normal Backwater Cruises",
+    subtitleTag: "1 to 14 Rooms • Alleppey & Kumarakom",
     description:
-      "Drift serenely along palm-fringed canals and Vembanad waters aboard houseboats in 1 to 14 room options—suited for couples, families, and groups.",
-    moreHref: "/boats?type=houseboat",
+      "Choose from luxury, premium, deluxe, and normal houseboats (1 to 14 bedrooms) in Alleppey (Alappuzha) and Kumarakom for couples, families, and group cruises.",
+    moreHref: "/houseboats?type=houseboat",
   },
   shikara: {
-    subtitleTag: "Scenic Backwater & Canal Rides",
+    subtitleTag: "Shikara Rides • Alleppey & Kumarakom",
     description:
-      "Cruise peacefully through narrow canals, coconut groves, and quiet backwater stretches aboard a Shikara boat—ideal for couples, families, and day or sunset rides.",
-    moreHref: "/boats?type=shikara",
+      "Glide peacefully through narrow canals, coconut groves, and backwater trails in Alleppey and Kumarakom aboard scenic shikara boats for morning, day, or sunset rides.",
+    moreHref: "/houseboats?type=shikara",
   },
   kayaking: {
-    subtitleTag: "Guided Eco-Paddle Trails",
+    subtitleTag: "Kayaking Trails • Alleppey & Kumarakom",
     description:
-      "Glide silently through narrow emerald canals and quiet village waterways at sunrise or sunset with guided kayaking in Alleppey.",
-    moreHref: "/boats?type=kayaking",
+      "Paddle through serene backwater canals and quiet village waterways in Alleppey and Kumarakom with guided support and safety gear at sunrise or sunset.",
+    moreHref: "/houseboats?type=kayaking",
   },
   speedboat: {
-    subtitleTag: "High-Speed Lake Thrills",
+    subtitleTag: "Speedboat Rides • Alleppey & Kumarakom",
     description:
-      "Experience an exciting speed boat ride across Alleppey backwater stretches with safety gear and experienced operators.",
-    moreHref: "/boats?type=speedboat",
+      "Enjoy thrilling speedboat rides across Alleppey and Kumarakom backwater stretches with life jackets and experienced boat operators.",
+    moreHref: "/houseboats?type=speedboat",
   },
   "village-tour": {
-    subtitleTag: "Authentic Kuttanad Heritage",
+    subtitleTag: "Village Tours • Alleppey & Kumarakom",
     description:
-      "Explore Alleppey and Kuttanad village life—passing lush paddy fields, backwater canals, and traditional countryside routes.",
-    moreHref: "/boats?type=village-tour",
+      "Discover authentic Kuttanad and Kumarakom village life—lush paddy fields, country canals, local traditions, and scenic backwater routes in Alappuzha and Kumarakom.",
+    moreHref: "/houseboats?type=village-tour",
   },
 };
 
@@ -178,7 +224,12 @@ function resolveImageUrl(url: string): string {
 }
 
 export default async function HomePage() {
-  const settings = await getSettings();
+  let settings: Partial<SettingsDTO> = {};
+  try {
+    settings = (await getSettings()) || {};
+  } catch (err) {
+    console.warn("Home page settings warning:", err);
+  }
 
   let types: BoatTypeDTO[] = [];
   let boats: BoatDTO[] = [];
@@ -228,9 +279,9 @@ export default async function HomePage() {
     const fallbackImgs = SAMPLE_IMAGES[key] || SAMPLE_IMAGES.houseboat;
     const images = realImgs.length > 0 ? realImgs : fallbackImgs;
     const content = CATEGORY_CONTENT[key] || {
-      subtitleTag: "Curated Backwater Experience",
-      description: `Explore ${title} experiences in Alleppey with friendly service and easy booking.`,
-      moreHref: `/boats?type=${key}`,
+      subtitleTag: "Alleppey & Kumarakom Experience",
+      description: `Explore ${title} in Alleppey (Alappuzha) and Kumarakom with safe service and easy WhatsApp booking.`,
+      moreHref: `/houseboats?type=${key}`,
     };
 
     return {
@@ -245,34 +296,68 @@ export default async function HomePage() {
         key === "houseboat",
       moreHref: content.moreHref,
       images,
-      waMessage: `Hello Alleppey Mermaid Houseboats! I would like to enquire about ${title}.`,
+      waMessage: `Hello Alleppey Mermaid Houseboats! I would like to enquire about ${title} in Alleppey / Kumarakom.`,
     };
   });
 
   const whatsapp = settings.whatsappNumber || "919846507716";
-  const defaultWa = waLink(whatsapp, "Hello, I would like to make an enquiry.");
+  const defaultWa = waLink(
+    whatsapp,
+    "Hello Alleppey Mermaid Houseboats! I would like to enquire about houseboats & cruises in Alleppey / Kumarakom."
+  );
   const heroImageSrc = settings.heroImage
     ? resolveImageUrl(settings.heroImage)
     : HERO_IMAGE_FILE;
 
+  const businessSchema = {
+    "@context": "https://schema.org",
+    "@type": "TouristAttraction",
+    name: "Alleppey Mermaid Houseboats",
+    url: SITE_URL,
+    image: heroImageSrc.startsWith("http")
+      ? heroImageSrc
+      : `${SITE_URL}${heroImageSrc}`,
+    telephone: `+${whatsapp.replace(/^\+/, "")}`,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Punnamada, Finishing Point",
+      addressLocality: "Alappuzha",
+      postalCode: "688006",
+      addressRegion: "Kerala",
+      addressCountry: "IN",
+    },
+    areaServed: [
+      "Alleppey",
+      "Alappuzha",
+      "Kumarakom",
+      "Kuttanad",
+      "Vembanad Lake",
+      "Kerala",
+    ],
+  };
+
   return (
     <Box
       sx={{
-        bgcolor: "#FAF7F2",
-        color: "#162623",
+        bgcolor: CABIN_CREAM,
+        color: INK_DARK,
         minHeight: "100vh",
         width: "100%",
         overflowX: "clip",
       }}
     >
+      <JsonLd data={businessSchema} />
       {boats.length > 0 && <JsonLd data={itemListLd(boats)} />}
 
-      {/* Hero Section */}
+      {/* Houseboat Deck / Cabin Hero Frame */}
       <Box
         sx={{
           position: "relative",
           width: "100%",
           overflow: "hidden",
+          pt: { xs: 9, md: 10 },
+          borderBottom: `4px solid ${BRASS_GOLD}`,
+          boxShadow: `0 12px 32px rgba(59, 36, 20, 0.22)`,
           backgroundImage: `url("${heroImageSrc}")`,
           backgroundSize: "cover",
           backgroundPosition: { xs: "72% center", sm: "65% center", md: "center" },
@@ -285,111 +370,160 @@ export default async function HomePage() {
       >
         <Hero
           size="large"
-          eyebrow="✨ ALLEPPEY MERMAID HOUSEBOATS"
-          title="Best Houseboats & Backwater Tours in Alleppey"
-          subtitle="Luxury, premium, deluxe and normal houseboats (1 to 14 rooms), shikara rides, kayaking, speed boats and Kuttanad village tours in Alappuzha."
+          eyebrow="⚓ ALLEPPEY MERMAID HOUSEBOATS • ALLEPPY & KUMARAKOM"
+          title="Best Houseboats & Cruises in Alleppey & Kumarakom"
+          subtitle="Step aboard luxury, premium, deluxe & normal houseboats (1 to 14 rooms), shikara rides, kayaking, speed boats & village tours across Alappuzha and Kumarakom."
         >
           <HeroActions waLink={defaultWa} />
         </Hero>
       </Box>
 
-      {/* Feature Strip */}
+      {/* Teakwood Cabin Strip: 5 on top row, 5 on bottom row */}
       <Box
         sx={{
-          bgcolor: "#F2ECE1",
-          borderTop: "1px solid rgba(198, 151, 73, 0.35)",
-          borderBottom: "1px solid rgba(198, 151, 73, 0.35)",
+          background: `linear-gradient(90deg, ${TEAK_DARK} 0%, ${TEAK_MID} 50%, ${TEAK_DARK} 100%)`,
+          borderTop: `1px solid ${BRASS_GOLD}`,
+          borderBottom: `2px solid ${BRASS_GOLD}`,
           py: 2.75,
         }}
       >
         <Container maxWidth="lg">
-          <Stack
-            direction="row"
-            sx={{
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 2,
-            }}
-          >
-            {FEATURES.map(([Icon, label]) => (
-              <Stack
-                key={label}
-                direction="row"
-                spacing={1.2}
-                sx={{ alignItems: "center" }}
-              >
-                <Icon sx={{ color: "#B48334", fontSize: 20 }} />
-                <Typography
-                  variant="body2"
-                  sx={{ fontWeight: 700, color: "#162623" }}
+          <Stack spacing={2}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: "repeat(2, 1fr)",
+                  md: "repeat(5, 1fr)",
+                },
+                gap: 2,
+                alignItems: "center",
+              }}
+            >
+              {TOP_FEATURES.map(([Icon, label]) => (
+                <Stack
+                  key={label}
+                  direction="row"
+                  spacing={1.2}
+                  sx={{ alignItems: "center" }}
                 >
-                  {label}
-                </Typography>
-              </Stack>
-            ))}
+                  <Icon sx={{ color: BRASS_GOLD, fontSize: 20, flexShrink: 0 }} />
+                  <Typography
+                    variant="body2"
+                    sx={{ fontWeight: 700, color: BRASS_LIGHT }}
+                  >
+                    {label}
+                  </Typography>
+                </Stack>
+              ))}
+            </Box>
+
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: "repeat(2, 1fr)",
+                  md: "repeat(5, 1fr)",
+                },
+                gap: 2,
+                alignItems: "center",
+              }}
+            >
+              {BOTTOM_FEATURES.map(([Icon, label]) => (
+                <Stack
+                  key={label}
+                  direction="row"
+                  spacing={1.2}
+                  sx={{ alignItems: "center" }}
+                >
+                  <Icon sx={{ color: BRASS_GOLD, fontSize: 20, flexShrink: 0 }} />
+                  <Typography
+                    variant="body2"
+                    sx={{ fontWeight: 700, color: BRASS_LIGHT }}
+                  >
+                    {label}
+                  </Typography>
+                </Stack>
+              ))}
+            </Box>
           </Stack>
         </Container>
       </Box>
 
-      {/* Backwater Collection */}
+      {/* Inside the Houseboat Collection */}
       <Container maxWidth="lg" component="section" sx={{ py: { xs: 5.5, md: 7.5 } }}>
         <Box
           sx={{
-            textAlign: "center",
-            maxWidth: 700,
-            mx: "auto",
-            mb: { xs: 4, md: 5.5 },
+            background: `linear-gradient(180deg, #FFFFFF 0%, ${CABIN_DECK} 100%)`,
+            border: `2px solid ${TEAK_MID}`,
+            outline: `2px solid rgba(198, 151, 73, 0.45)`,
+            outlineOffset: "-7px",
+            borderRadius: 5,
+            p: { xs: 3, md: 5 },
+            boxShadow: `0 18px 40px rgba(59, 36, 20, 0.12)`,
           }}
         >
-          <Stack
-            direction="row"
-            spacing={0.75}
-            alignItems="center"
-            justifyContent="center"
-            sx={{ mb: 1 }}
-          >
-            <AutoAwesomeIcon sx={{ fontSize: 15, color: "#B48334" }} />
-            <Typography
-              sx={{
-                fontSize: 12,
-                fontWeight: 800,
-                letterSpacing: 2,
-                textTransform: "uppercase",
-                color: "#B48334",
-              }}
-            >
-              Curated Fleet &amp; Experiences
-            </Typography>
-          </Stack>
-
-          <Typography
-            variant="h2"
+          <Box
             sx={{
-              fontFamily: "serif",
-              fontSize: { xs: 29, md: 40 },
-              fontWeight: 700,
-              color: "#162623",
-              lineHeight: 1.18,
-              mb: 1.25,
+              textAlign: "center",
+              maxWidth: 740,
+              mx: "auto",
+              mb: { xs: 4, md: 5.5 },
             }}
           >
-            Explore Our Alleppey Backwater Collection
-          </Typography>
-          <Typography sx={{ fontSize: 15.5, color: "#4A5855", lineHeight: 1.65 }}>
-            Discover the best houseboats in Alleppey across luxury, premium, deluxe and normal categories (1 to 14 rooms), plus shikara boat rides, backwater kayaking, speed boats and village tours in Alappuzha.
-          </Typography>
-        </Box>
+            <Stack
+              direction="row"
+              spacing={0.75}
+              alignItems="center"
+              justifyContent="center"
+              sx={{ mb: 1 }}
+            >
+              <AnchorIcon sx={{ fontSize: 16, color: TEAK_MID }} />
+              <Typography
+                sx={{
+                  fontSize: 12,
+                  fontWeight: 800,
+                  letterSpacing: 2,
+                  textTransform: "uppercase",
+                  color: TEAK_MID,
+                }}
+              >
+                Aboard Our Fleet • Alleppey &amp; Kumarakom
+              </Typography>
+              <AutoAwesomeIcon sx={{ fontSize: 15, color: BRASS_GOLD }} />
+            </Stack>
 
-        <CategoryRowRotator rows={rows} whatsapp={whatsapp} />
+            <Typography
+              component="h2"
+              variant="h2"
+              sx={{
+                fontFamily: "serif",
+                fontSize: { xs: 28, md: 38 },
+                fontWeight: 700,
+                color: TEAK_DARK,
+                lineHeight: 1.18,
+                mb: 1.25,
+              }}
+            >
+              Explore Our Alleppey &amp; Kumarakom Backwater Collection
+            </Typography>
+            <Typography sx={{ fontSize: 15.5, color: "#3E342C", lineHeight: 1.65 }}>
+              Experience the best houseboats and cruises in Alleppey (Alappuzha) and Kumarakom across luxury, premium, deluxe and normal categories (1 to 14 rooms), plus shikara boat rides, kayaking, speed boats and village tours.
+            </Typography>
+          </Box>
+
+          <CategoryRowRotator rows={rows} whatsapp={whatsapp} />
+        </Box>
       </Container>
 
       {/* Google Review Section */}
-      <Container maxWidth="lg" component="section" sx={{ pt: 2, pb: 4.5 }}>
+      <Container maxWidth="lg" component="section" sx={{ pt: 1, pb: 4.5 }}>
         <Box
           sx={{
             bgcolor: "#FFFFFF",
-            border: "1px solid rgba(198, 151, 73, 0.4)",
+            border: `1.5px solid ${BRASS_GOLD}`,
             borderRadius: 4,
             p: { xs: 3.5, md: 4.5 },
             display: "flex",
@@ -397,26 +531,27 @@ export default async function HomePage() {
             gap: 2.5,
             alignItems: "center",
             justifyContent: "space-between",
-            boxShadow: "0 12px 32px rgba(22, 38, 35, 0.06)",
+            boxShadow: `0 12px 32px rgba(59, 36, 20, 0.08)`,
           }}
         >
           <Box>
-            <Stack direction="row" spacing={0.5} sx={{ color: "#C69749", mb: 1 }}>
+            <Stack direction="row" spacing={0.5} sx={{ color: BRASS_GOLD, mb: 1 }}>
               {[0, 1, 2, 3, 4].map((i) => (
                 <StarIcon key={i} sx={{ fontSize: 22 }} />
               ))}
             </Stack>
             <Typography
+              component="h2"
               variant="h2"
               sx={{
                 fontFamily: "serif",
                 fontSize: { xs: 24, md: 28 },
                 fontWeight: 700,
-                color: "#162623",
+                color: TEAK_DARK,
                 mb: 0.5,
               }}
             >
-              Enjoyed your trip? Leave us a Google review
+              Enjoyed your Alleppey or Kumarakom trip? Leave a Google review
             </Typography>
             <Typography sx={{ fontSize: 14.5, color: "#4A5855" }}>
               Your feedback helps fellow travellers discover Alleppey Mermaid Houseboats.
@@ -429,15 +564,15 @@ export default async function HomePage() {
             rel="noopener noreferrer"
             variant="contained"
             sx={{
-              bgcolor: "#162623",
-              color: "#F6E2B3",
-              border: "1px solid rgba(198, 151, 73, 0.5)",
+              bgcolor: TEAK_DARK,
+              color: BRASS_LIGHT,
+              border: `1px solid ${BRASS_GOLD}`,
               textTransform: "none",
               px: 3.5,
               py: 1.2,
               borderRadius: 2.5,
               fontWeight: 700,
-              "&:hover": { bgcolor: "#233B36", color: "#FFFFFF" },
+              "&:hover": { bgcolor: TEAK_MID, color: "#FFFFFF" },
             }}
           >
             Review us on Google
@@ -446,26 +581,29 @@ export default async function HomePage() {
       </Container>
 
       {/* FAQ Section */}
-      <Container maxWidth="md" component="section" sx={{ pt: 2, pb: 4.5 }}>
+      <Container maxWidth="md" component="section" sx={{ pt: 1, pb: 4.5 }}>
         <Box
           sx={{
             bgcolor: "#FFFFFF",
-            border: "1px solid rgba(22, 38, 35, 0.1)",
+            border: `1.5px solid rgba(92, 58, 33, 0.25)`,
             borderRadius: 4,
             p: { xs: 2.5, sm: 4 },
-            boxShadow: "0 10px 28px rgba(22, 38, 35, 0.05)",
+            boxShadow: `0 10px 28px rgba(59, 36, 20, 0.06)`,
           }}
         >
-          <FaqSection faqs={HOME_FAQS} title="Alleppey houseboat FAQs" />
+          <FaqSection
+            faqs={HOME_FAQS}
+            title="Alleppey & Kumarakom houseboat FAQs"
+          />
         </Box>
       </Container>
 
-      {/* Luxury Enquiry Banner */}
-      <Container maxWidth="lg" component="section" sx={{ pt: 2, pb: 9 }}>
+      {/* Teak & Brass Cabin Enquiry Banner */}
+      <Container maxWidth="lg" component="section" sx={{ pt: 1, pb: 9 }}>
         <Box
           sx={{
-            background: "linear-gradient(135deg, #F6EFE2 0%, #EADBC0 100%)",
-            border: "1.5px solid rgba(180, 131, 52, 0.55)",
+            background: `linear-gradient(135deg, ${TEAK_DARK} 0%, ${TEAK_MID} 100%)`,
+            border: `2px solid ${BRASS_GOLD}`,
             borderRadius: 4.5,
             p: { xs: 4, md: 5.5 },
             display: "flex",
@@ -473,37 +611,38 @@ export default async function HomePage() {
             gap: 3,
             alignItems: "center",
             justifyContent: "space-between",
-            color: "#162623",
-            boxShadow: "0 16px 40px rgba(22, 38, 35, 0.08)",
+            color: "#FFFFFF",
+            boxShadow: `0 18px 40px rgba(59, 36, 20, 0.2)`,
           }}
         >
-          <Box sx={{ maxWidth: 640 }}>
+          <Box sx={{ maxWidth: 660 }}>
             <Typography
               sx={{
                 fontSize: 11.5,
                 fontWeight: 800,
                 letterSpacing: 1.8,
                 textTransform: "uppercase",
-                color: "#9E6F24",
+                color: BRASS_GOLD,
                 mb: 0.75,
               }}
             >
-              Personalized Concierge
+              Captain’s Desk • Alleppey &amp; Kumarakom
             </Typography>
             <Typography
+              component="h2"
               variant="h2"
               sx={{
                 fontFamily: "serif",
                 fontSize: { xs: 26, md: 33 },
                 fontWeight: 700,
-                color: "#162623",
+                color: BRASS_LIGHT,
                 mb: 1,
               }}
             >
-              Planning your Alleppey trip?
+              Planning your Alleppey or Kumarakom cruise?
             </Typography>
-            <Typography sx={{ color: "#3F4E4B", fontSize: 15.5, lineHeight: 1.6 }}>
-              Share your travel dates and group size. Our team will craft the best package on WhatsApp.
+            <Typography sx={{ color: "#EFE6D5", fontSize: 15.5, lineHeight: 1.6 }}>
+              Share your dates, preferred location (Alleppey or Kumarakom), and group size (1 to 14 rooms). Our team will arrange the best houseboat or boat ride on WhatsApp.
             </Typography>
           </Box>
           <Button
@@ -518,13 +657,14 @@ export default async function HomePage() {
             sx={{
               background: "linear-gradient(135deg, #00A859 0%, #008547 100%)",
               color: "#fff",
+              border: `1px solid ${BRASS_LIGHT}`,
               textTransform: "none",
               px: 3.75,
               py: 1.35,
               borderRadius: 2.5,
               fontWeight: 700,
               fontSize: 15,
-              boxShadow: "0 8px 22px rgba(0, 168, 89, 0.3)",
+              boxShadow: "0 8px 22px rgba(0, 168, 89, 0.35)",
               "&:hover": {
                 background: "linear-gradient(135deg, #008F4C 0%, #006E3A 100%)",
               },
